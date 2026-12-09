@@ -1,0 +1,274 @@
+{
+  "recall": "稿子写完要去 AI 味、要它说人话、读着像机器写的时，可以直接用 `yan-humanize`。它把 `write`、`oil-tone`、`lieflat-less-ai-tone` 三个技能的检测和规则合成了一套流程，打架的地方已经定了听谁的；用到这三个技能里的文件时，它自己会按路径读，不用再分别加载。做商业用途前，先看它入口里关于 `lieflat-less-ai-tone` 许可证的那一句。",
+  "uses": [
+    {
+      "name": "write",
+      "files": [
+        "SKILL.md",
+        "scripts/check.py",
+        "references/patterns-zh.md",
+        "references/patterns-en.md",
+        "references/longform-voice.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "脚本只抓表层",
+          "note": "入口第 3、4 步和裁决表：check.py 只查表层，意思层面的同类写法要通读"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "减法产生不了好文章",
+          "note": "入口原则 8：清零不等于写得好"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "先怀疑结构",
+          "note": "入口第 4 步：用户说读着别扭时先进 write 的诊断，不直接改句子"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "长度超过原稿的 1.25 倍",
+          "note": "哨兵：write 的上游在 2026-11-27 把这条挪进了 references/check.md，更新后这里会断。断了就对照新文件把保护与核对和裁决表里的字数线过一遍，再把登记改到新位置"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "禁止「先否定后肯定」",
+          "note": "哨兵：write 的上游在 2026-11-27 把这条挪进了 references/check.md，更新后这里会断。断了就对照新文件把裁决表里「不是 A 而是 B」一行过一遍，再把登记改到新位置"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "真实的否定事实必须保留",
+          "note": "哨兵：write 的上游在 2026-11-27 把这条挪进了 references/check.md，更新后这里会断。断了就对照新文件把裁决表里什么样的翻案句要留过一遍，再把登记改到新位置"
+        },
+        {
+          "file": "scripts/check.py",
+          "text": "\"--clean\"",
+          "note": "入口衔接表：清字符，只写新文件"
+        },
+        {
+          "file": "scripts/check.py",
+          "text": "\"--lang\"",
+          "note": "入口第 3 步：中英夹杂时手动指定规则"
+        },
+        {
+          "file": "scripts/check.py",
+          "text": "硬禁项必须清零",
+          "note": "裁决表：它的硬禁项在本技能里先过裁决，不是一律清零"
+        },
+        {
+          "file": "scripts/check.py",
+          "text": "句长变异低于 0.35",
+          "note": "裁决表「句长和节奏」一行"
+        },
+        {
+          "file": "scripts/check.py",
+          "text": "档位只是分诊",
+          "note": "裁决表「四份输出怎么读」"
+        },
+        {
+          "file": "references/patterns-zh.md",
+          "text": "检查线索，不是词语黑名单",
+          "note": "入口原则 3：命中是问题，不是命令"
+        },
+        {
+          "file": "references/patterns-zh.md",
+          "text": "读者真有的误解、作者亲历的修正除外",
+          "note": "裁决表「不是 A 而是 B」一行：什么样的翻案句留"
+        },
+        {
+          "file": "references/patterns-zh.md",
+          "text": "两项为限",
+          "note": "裁决表「三连排比」一行：本技能不采纳这一条"
+        },
+        {
+          "file": "references/patterns-en.md",
+          "text": "检查线索，不是词语黑名单",
+          "note": "入口原则 3：命中是问题，不是命令"
+        },
+        {
+          "file": "references/longform-voice.md",
+          "text": "稿子太完美时的诊断",
+          "note": "写法清单第八节"
+        },
+        {
+          "file": "references/longform-voice.md",
+          "text": "不替作者编经历",
+          "note": "入口原则 4 和写法清单第十节"
+        }
+      ]
+    },
+    {
+      "name": "oil-tone",
+      "optional": true,
+      "files": [
+        "SKILL.md",
+        "scripts/tone_lint.py"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "自然、易读、通顺、清楚",
+          "note": "入口开头引的写作目标"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "事实有依据",
+          "note": "保护与核对：不替作者补内容"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "也不替作者编造",
+          "note": "写法清单第二节的假想敌"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "按自然语速朗读",
+          "note": "入口第 7 步和保护与核对的朗读"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "无上下文模拟读者试读",
+          "note": "入口第 7 步：长文换干净上下文试读"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "表格与列表不双写复述",
+          "note": "裁决表「加粗和列表」一行"
+        },
+        {
+          "file": "scripts/tone_lint.py",
+          "text": "全文多处出现「不是/不会 A，而是 B」反差对仗",
+          "note": "裁决表「不是 A 而是 B」一行：lint 两处以上才报"
+        },
+        {
+          "file": "scripts/tone_lint.py",
+          "text": "合并重复限定",
+          "note": "写法清单第四节「叠在一起的限定」"
+        }
+      ]
+    },
+    {
+      "name": "lieflat-less-ai-tone",
+      "optional": true,
+      "files": [
+        "SKILL.md",
+        "DETECT.md",
+        "RESEARCH.md",
+        "references/semantic-criteria.md",
+        "scripts/detect.py",
+        "scripts/report.py"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "X 级清单（永不改，防误改）",
+          "note": "裁决表：X 级的东西一个不动"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "不制造参差",
+          "note": "裁决表「句长和节奏」一行"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "结构不动",
+          "note": "裁决表「结构」一行"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "信息守恒",
+          "note": "裁决表「字数」一行和保护与核对"
+        },
+        {
+          "file": "SKILL.md",
+          "text": ">2/千字为优先处理线",
+          "note": "裁决表「破折号」一行"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "正文问句人类远多于 AI，删了更不像人写",
+          "note": "裁决表「问句和设问」一行"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "同义链统一回原名词",
+          "note": "裁决表「同一个词反复用」一行"
+        },
+        {
+          "file": "DETECT.md",
+          "text": "不能混算倍数",
+          "note": "裁决表「四份输出怎么读」"
+        },
+        {
+          "file": "RESEARCH.md",
+          "text": "参考值=270 对配对复测两侧中位值",
+          "note": "写法清单里标「实测」的数字的出处"
+        },
+        {
+          "file": "references/semantic-criteria.md",
+          "text": "只按判据判，不按「像不像 AI」的整体感觉判",
+          "note": "入口原则 7：一次只判一个维度"
+        },
+        {
+          "file": "references/semantic-criteria.md",
+          "text": "≥6 连环即报告",
+          "note": "写法清单第八节「衔接过紧」"
+        },
+        {
+          "file": "scripts/detect.py",
+          "text": "\"--max-hits\"",
+          "note": "入口第 3 步的命令"
+        },
+        {
+          "file": "scripts/detect.py",
+          "text": "\"--candidates\"",
+          "note": "入口第 3 步抽语义层候选"
+        },
+        {
+          "file": "scripts/detect.py",
+          "text": "汉字过少（<500），检测无意义",
+          "note": "入口第 3 步：汉字不满 500 时它拒检"
+        },
+        {
+          "file": "scripts/report.py",
+          "text": "\"--out\"",
+          "note": "入口第 7 步出对比报告"
+        }
+      ]
+    },
+    {
+      "name": "wewrite-style",
+      "optional": true,
+      "files": [
+        "SKILL.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "用户状态目录",
+          "note": "入口第 1 步：风格参考的位置（~/.wewrite/style.yaml）"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "style.yaml",
+          "note": "入口第 1 步和裁决表开头：作者的风格配置压过规则"
+        }
+      ]
+    },
+    {
+      "name": "khazix-writer",
+      "optional": true,
+      "files": [
+        "SKILL.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "叙述者是用户，不替用户自称卡兹克",
+          "note": "入口第 1 步和衔接表：风格规则优先，但样本里的经历和数据不搬"
+        }
+      ]
+    }
+  ]
+}

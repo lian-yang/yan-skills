@@ -5,11 +5,14 @@
 | 技能 | 是什么 |
 | --- | --- |
 | `yan-ui` | [oil-ui](https://github.com/oil-oil/oil-ui) 的个人扩展。生图走 Codex imagegen；补上 Oil UI Pro 才有的那批能力，做法是自己写的，不含 Pro 的付费内容 |
+| `yan-code-review` | 独立技能。审已经写完的代码改动：把 `oil-code-review` 的流程和 `code-review-skill` 的指南合成一套，用到它们和另外几个 `oil-` 技能的文件时按路径读 |
+| `yan-humanize` | 独立技能。稿子写完去 AI 味：把 `write`、`oil-tone`、`lieflat-less-ai-tone` 三个已装技能的检测和规则合成一套流程，另带补查脚本 `scan.py` 和改前改后核对脚本 `diffcheck.py`。`lieflat-less-ai-tone` 只许非商业使用，登记成了可选依赖 |
 | `yan-skills` | 管理这里的技能：新建扩展，上游更新后核对，链接到各宿主，刷新全局指令里的清单 |
 
 ## 约定
 
 - 名字以 `yan-` 开头，不带上游的品牌前缀，不用 `ext` 后缀。`oil-ui` 的扩展叫 `yan-ui`，`rankup` 的扩展叫 `yan-rankup`。
+- 技能分两种。扩展（`metadata.extends` 指向上游）只写和上游的差别，上游的东西按路径引用。独立技能自带完整的流程和文件，用到的其他已装技能登记在 `upstream.json` 的 `uses` 里，同样按路径引用、不复制。
 - 扩展不改上游技能的目录。上游怎么更新都不影响这里；上游改了扩展依赖的文件或原文时，`check` 会报出来。
 - 各宿主通过符号链接看到这些技能：`~/.agents/skills/<名字>`（ZCode 和 Codex 直接读）和 `~/.claude/skills/<名字>`（Claude Code 读）。
 - “用到上游技能时一并读取它的扩展”写在 `~/.zcode/AGENTS.md` 和 `~/.codex/AGENTS.md` 里带标记的那一段，由 `sync` 维护，不用 hook。
