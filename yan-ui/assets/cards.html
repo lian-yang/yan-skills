@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>卡片原型与空间折展容器 — yan-ui 技术小样</title>
+
+<!-- 页面外框样式：克制编辑排版，无外框嵌套，不参与可复制源码 -->
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #f2f2f0;
+    --surface-code: #f4f4f5;
+    --ink: #18181b;
+    --ink-2: #3f3f46;
+    --ink-muted: #52525b;
+    --line: #e4e4e7;
+    --focus: #2563eb;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* 不开全局平滑滚动：截图工具和读屏软件的程序化滚动需要一步到位。 */
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 40px);
+  }
+
+  .site-header {
+    border-bottom: 1px solid var(--line);
+    padding: 20px 0 18px;
+  }
+
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  .site-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .site-nav a {
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 2px 0;
+  }
+
+  .site-nav a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .site-nav a:focus-visible,
+  .copy-btn:focus-visible,
+  .toggle-code-btn:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .hero {
+    padding: 44px 0 36px;
+  }
+
+  .hero h1 {
+    margin: 0 0 14px;
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .principles {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .hero-note {
+    margin: 14px 0 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .group-section {
+    padding-top: 24px;
+  }
+
+  .group-head {
+    border-top: 2px solid var(--ink);
+    padding: 18px 0 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
+  .group-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .group-sub {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+
+  .recipe {
+    border-top: 1px solid var(--line);
+    padding: 36px 0 44px;
+  }
+
+  .recipe:first-of-type {
+    border-top: none;
+    padding-top: 24px;
+  }
+
+  .recipe-head {
+    margin-bottom: 20px;
+    max-width: 76ch;
+  }
+
+  .recipe-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .recipe-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .recipe-head h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .recipe-fit {
+    margin: 0 0 8px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .recipe-meta {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .recipe-meta strong {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .recipe-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  @media (max-width: 860px) {
+    .recipe-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+
+  .stage {
+    min-width: 0;
+    border-radius: 12px;
+    padding: 32px 24px;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+  }
+
+  .stage--paper {
+    background: #ffffff;
+  }
+
+  .stage--wide {
+    padding: 24px;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  @media (max-width: 600px) {
+    .stage,
+    .stage--wide {
+      padding: 20px 14px;
+    }
+  }
+
+  .stage-mount {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .stage--wide .stage-mount {
+    align-items: stretch;
+  }
+
+  .stage-caption {
+    margin: 14px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  .code-panel {
+    min-width: 0;
+    background: var(--surface-code);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .code-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .code-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .copy-btn,
+  .toggle-code-btn {
+    appearance: none;
+    border: none;
+    background: #e4e4e7;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+
+  .copy-btn:hover,
+  .toggle-code-btn:hover {
+    background: #d4d4d8;
+  }
+
+  .code-pre {
+    margin: 0;
+    padding: 14px 16px;
+    max-height: 360px;
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: #1f2937;
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  .code-panel.is-expanded .code-pre {
+    max-height: none;
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding: 28px 0 48px;
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+</style>
+
+<!-- ==================== 卡片原型与空间折展源码（实际生效 CSS） ==================== -->
+
+<!-- 01 实样卡 -->
+<style data-recipe="specimen-card">
+.cp-specimen {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  text-decoration: none;
+  color: #18181b;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cp-specimen-frame {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e7e5e4;
+  aspect-ratio: 4 / 3;
+}
+
+.cp-specimen-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cp-specimen-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.cp-specimen-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.cp-specimen-meta {
+  font-size: 13px;
+  color: #52525b;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-specimen:hover,
+.cp-specimen:focus-visible {
+  transform: translateY(-2px);
+}
+
+.cp-specimen:hover .cp-specimen-media,
+.cp-specimen:focus-visible .cp-specimen-media {
+  transform: scale(1.025);
+}
+
+.cp-specimen:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-specimen,
+  .cp-specimen-media {
+    transition: none;
+  }
+  .cp-specimen:hover,
+  .cp-specimen:focus-visible,
+  .cp-specimen:hover .cp-specimen-media,
+  .cp-specimen:focus-visible .cp-specimen-media {
+    transform: none;
+  }
+}
+</style>
+
+<!-- 02 数据卡 -->
+<style data-recipe="metric-card">
+.cp-metric {
+  width: 100%;
+  max-width: 310px;
+  padding: 22px 24px 20px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06), 0 6px 18px rgba(24, 24, 27, 0.04);
+}
+
+.cp-metric-label {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #52525b;
+}
+
+.cp-metric-value {
+  margin: 0 0 14px;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #18181b;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-metric-spark {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-bottom: 10px;
+}
+
+.cp-metric-note {
+  margin: 0;
+  font-size: 12px;
+  color: #52525b;
+  font-variant-numeric: tabular-nums;
+}
+</style>
+
+<!-- 03 编辑卡 -->
+<style data-recipe="editorial-card">
+.cp-editorial {
+  width: 100%;
+  max-width: 380px;
+}
+
+.cp-editorial-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 18px;
+}
+
+.cp-editorial-body {
+  border-top: 1px solid #d4d4d8;
+  padding-top: 14px;
+}
+
+.cp-editorial-meta {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #52525b;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-editorial-title {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: #18181b;
+}
+
+.cp-editorial-excerpt {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #3f3f46;
+}
+</style>
+
+<!-- 04 层叠卡 -->
+<style data-recipe="stacked-card">
+.cp-stack {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  margin: 14px 0 18px;
+  isolation: isolate;
+}
+
+.cp-stack-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  pointer-events: none;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cp-stack-layer--back {
+  z-index: 1;
+  background: #dfdfd9;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.08);
+  transform: translate3d(10px, 12px, 0) rotate(2.4deg);
+}
+
+.cp-stack-layer--mid {
+  z-index: 2;
+  background: #ecece8;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.08);
+  transform: translate3d(5px, 6px, 0) rotate(1.1deg);
+}
+
+.cp-stack-front {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  padding: 22px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #18181b;
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.08), 0 10px 24px rgba(24, 24, 27, 0.05);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cp-stack-kicker {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #52525b;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-stack-front h4 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.cp-stack-front p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #3f3f46;
+}
+
+.cp-stack:hover .cp-stack-front,
+.cp-stack:focus-within .cp-stack-front {
+  transform: translate3d(0, -3px, 0);
+}
+
+.cp-stack:hover .cp-stack-layer--mid,
+.cp-stack:focus-within .cp-stack-layer--mid {
+  transform: translate3d(9px, 10px, 0) rotate(2.6deg);
+}
+
+.cp-stack:hover .cp-stack-layer--back,
+.cp-stack:focus-within .cp-stack-layer--back {
+  transform: translate3d(18px, 18px, 0) rotate(5.2deg);
+}
+
+.cp-stack-front:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-stack-layer,
+  .cp-stack-front {
+    transition: none;
+  }
+  .cp-stack:hover .cp-stack-front,
+  .cp-stack:focus-within .cp-stack-front {
+    transform: none;
+  }
+  .cp-stack:hover .cp-stack-layer--mid,
+  .cp-stack:focus-within .cp-stack-layer--mid {
+    transform: translate3d(5px, 6px, 0) rotate(1.1deg);
+  }
+  .cp-stack:hover .cp-stack-layer--back,
+  .cp-stack:focus-within .cp-stack-layer--back {
+    transform: translate3d(10px, 12px, 0) rotate(2.4deg);
+  }
+}
+</style>
+
+<!-- 05 原地展开卡 -->
+<style data-recipe="expand-card">
+.cp-expand {
+  width: 100%;
+  max-width: 390px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06), 0 6px 18px rgba(24, 24, 27, 0.04);
+}
+
+.cp-expand-trigger {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 100%;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  color: #18181b;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.cp-expand-trigger:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.cp-expand-head strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.cp-expand-head span {
+  display: block;
+  font-size: 13px;
+  color: #52525b;
+}
+
+.cp-expand-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: #3f3f46;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cp-expand-trigger[aria-expanded="true"] .cp-expand-icon {
+  transform: rotate(180deg);
+}
+
+/* 核心：grid-template-rows 从 0fr 到 1fr 实现未知高度平滑展开 */
+.cp-expand-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cp-expand.is-open .cp-expand-panel {
+  grid-template-rows: 1fr;
+}
+
+.cp-expand-inner {
+  overflow: hidden;
+  min-height: 0;
+  visibility: hidden;
+}
+
+.cp-expand.is-open .cp-expand-inner {
+  visibility: visible;
+}
+
+.cp-expand-content {
+  border-top: 1px solid #e4e4e7;
+  margin: 0 20px;
+  padding: 14px 0 18px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #3f3f46;
+}
+
+.cp-expand-content p {
+  margin: 0 0 8px;
+}
+
+.cp-expand-content p:last-child {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-expand-panel,
+  .cp-expand-icon {
+    transition: none;
+  }
+}
+</style>
+
+<!-- 06 票券卡 -->
+<style data-recipe="ticket-card">
+.cp-ticket {
+  --stub-h: 104px;
+  width: 100%;
+  max-width: 316px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #18181b;
+  filter: drop-shadow(0 6px 14px rgba(24, 24, 27, 0.08));
+  /* 用双半幅 radial-gradient 镂空左右缺口，与副券虚线高度精确对齐 */
+  -webkit-mask:
+    radial-gradient(circle 10px at 0 calc(100% - var(--stub-h)), transparent 9.5px, #000 10px) left / 51% 100% no-repeat,
+    radial-gradient(circle 10px at 100% calc(100% - var(--stub-h)), transparent 9.5px, #000 10px) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 10px at 0 calc(100% - var(--stub-h)), transparent 9.5px, #000 10px) left / 51% 100% no-repeat,
+    radial-gradient(circle 10px at 100% calc(100% - var(--stub-h)), transparent 9.5px, #000 10px) right / 51% 100% no-repeat;
+}
+
+.cp-ticket-main {
+  padding: 22px 22px 18px;
+}
+
+.cp-ticket-kicker {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #52525b;
+}
+
+.cp-ticket-title {
+  margin: 0 0 16px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cp-ticket-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.cp-ticket-fields dt {
+  font-size: 12px;
+  color: #52525b;
+}
+
+.cp-ticket-fields dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-ticket-stub {
+  height: var(--stub-h);
+  border-top: 1.5px dashed #d4d4d8;
+  padding: 16px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* 纯 CSS repeating-linear-gradient 模拟条码 */
+.cp-ticket-barcode {
+  height: 36px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #18181b 0 2px, transparent 2px 4px,
+    #18181b 4px 5px, transparent 5px 8px,
+    #18181b 8px 11px, transparent 11px 13px,
+    #18181b 13px 14px, transparent 14px 17px,
+    #18181b 17px 19px, transparent 19px 23px
+  );
+}
+
+.cp-ticket-code {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: #3f3f46;
+  text-align: center;
+}
+</style>
+
+<!-- 07 界面切片卡（画布 + 从边缘裁切进来的真实界面） -->
+<style data-recipe="slice-card">
+.cp-slice {
+  width: 100%;
+  max-width: 340px;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  color: #1f2328;
+}
+
+/* 第一层：带底色的画布，不套边框，不垫网格 */
+.cp-slice-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #e9eef6 0%, #cfd9e6 100%);
+}
+
+/* 第二层：1:1 的真实 HTML 界面，比画布略宽略高，从右缘和下缘裁切进来；
+   只超出二三十像素，64px 的淡出才落在画布的可见范围内，而不是一刀硬裁 */
+.cp-slice-ui {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  width: 101%;
+  min-height: 102%;
+  padding: 14px 16px;
+  border-radius: 8px; /* 内圆角 = 外圆角 16px − 内边距 8px */
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* 被裁的两缘 64px 渐变淡出；淡出落在界面的留白处，不压住任何主操作 */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent 100%),
+    linear-gradient(to bottom, #000 calc(100% - 64px), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent 100%),
+    linear-gradient(to bottom, #000 calc(100% - 64px), transparent 100%);
+  mask-composite: intersect;
+}
+
+.cp-slice:hover .cp-slice-ui {
+  transform: translate(-6px, -6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-slice-ui { transition: none; }
+}
+
+.cp-slice-bar {
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e4e4e7;
+  font-size: 13px;
+}
+.cp-slice-bar strong { font-weight: 600; }
+.cp-slice-bar span { color: #71717a; }
+
+.cp-slice-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+/* 要读的内容靠左排，右侧留给淡出区：淡出里只有留白，不截断任何文字 */
+.cp-slice-rows li {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 18px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f0f0f2;
+}
+
+/* 状态用安静的小圆点，只有要处理的那一条有色 */
+.cp-slice-dot { display: inline-flex; align-items: center; gap: 6px; }
+.cp-slice-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a1a1aa;
+}
+.cp-slice-dot.warn::before { background: #b45309; }
+
+.cp-slice-cap {
+  margin: 14px 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cp-slice-cap strong { font-size: 15px; font-weight: 600; }
+.cp-slice-cap span { font-size: 13px; color: #52525b; }
+</style>
+
+<!-- 08 空间折展容器（View Transitions + Grid 跨行列重排） -->
+<style data-recipe="spatial-stage">
+.sp-shell {
+  position: relative;
+  width: 100%;
+}
+
+/* 展开时遮罩铺在容器下方，点击容器外收回，不把展开面板变成浮层 */
+.sp-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(24, 24, 27, 0.24);
+}
+
+.sp-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+
+.sp-grid.has-expanded {
+  z-index: 50;
+}
+
+.sp-card {
+  view-transition-name: var(--vt);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.07), 0 6px 16px rgba(24, 24, 27, 0.04);
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* 桌面端原地跨 2 列 2 行，其他卡片在同一网格里让开 */
+.sp-card.is-expanded {
+  grid-column: span 2;
+  grid-row: span 2;
+  box-shadow: 0 8px 28px rgba(24, 24, 27, 0.14);
+}
+
+.sp-trigger {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-trigger:focus-visible,
+.sp-close:focus-visible,
+.sp-detail:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.sp-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #e7e5e4;
+}
+
+.sp-compact-copy {
+  padding: 12px 14px 14px;
+}
+
+.sp-compact-copy strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #18181b;
+  margin-bottom: 2px;
+}
+
+.sp-compact-copy span {
+  display: block;
+  font-size: 12px;
+  color: #52525b;
+}
+
+.sp-detail {
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+.sp-detail[hidden],
+.sp-trigger[hidden] {
+  display: none;
+}
+
+.sp-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sp-detail-head h4 {
+  margin: 0 0 2px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #18181b;
+}
+
+.sp-detail-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #52525b;
+}
+
+.sp-close {
+  appearance: none;
+  border: none;
+  background: #e4e4e7;
+  color: #18181b;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sp-close:hover {
+  background: #d4d4d8;
+}
+
+.sp-detail-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 8;
+  border-radius: 8px;
+}
+
+.sp-detail-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #3f3f46;
+}
+
+.sp-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid #e4e4e7;
+  font-size: 13px;
+  color: #52525b;
+  font-variant-numeric: tabular-nums;
+}
+
+/* View Transitions 空间重排时长与缓动 */
+::view-transition-group(sp-c1),
+::view-transition-group(sp-c2),
+::view-transition-group(sp-c3),
+::view-transition-group(sp-c4),
+::view-transition-group(sp-c5),
+::view-transition-group(sp-c6) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 手机端两列紧凑网格，展开项占满整行 */
+@media (max-width: 720px) {
+  .sp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .sp-card.is-expanded {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .sp-detail {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-card {
+    view-transition-name: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <p class="site-title">yan-ui 技术小样 / 卡片原型与空间折展</p>
+    <nav class="site-nav" aria-label="页面导航">
+      <a href="#prototypes">一、七个卡片原型</a>
+      <a href="#spatial">二、空间折展容器</a>
+      <a href="effects.html">特效做法库</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-heading">
+    <h1 id="page-heading">卡片原型与空间折展容器</h1>
+    <p class="principles">
+      卡片不是“白底加灰边框”的万能盒子。根据信息密度与交互目的，在结构、边框有无、图字比例与展开方式上拉开差异。每个原型右侧（或下方）的代码与上方实时运行演示同源生成，可直接复制使用。
+    </p>
+    <p class="hero-note">注：演示中的建筑与图形插画均为内联 SVG，实际项目换成真实素材；动效全部支持 <code>prefers-reduced-motion</code>，View Transitions 不支持时退回同步重排。</p>
+  </section>
+
+  <!-- ==================== 第一部分：七个卡片原型 ==================== -->
+  <section class="group-section" id="prototypes" aria-labelledby="cat-prototypes">
+    <div class="group-head">
+      <h2 id="cat-prototypes">一、七个差异化卡片原型</h2>
+      <p class="group-sub">结构与质感彼此独立，按内容形态选型。</p>
+    </div>
+
+    <!-- 01 实样卡 -->
+    <article class="recipe" id="recipe-specimen">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">01</span>
+          <h3>实样卡（大图主体 + 微抬起）</h3>
+        </div>
+        <p class="recipe-fit">适用：摄影集、器物与建筑目录、商品画廊。不适合：需要并列展示多段文字或操作按钮的卡片。</p>
+        <p class="recipe-meta"><strong>质感与交互：</strong>大图占主体、文字压到一行标题与年份；悬停或键盘聚焦时图在框内放大 <code>1.025</code>、整卡抬起 <code>2px</code>（仅动 <code>transform</code>）。示例图为内联 SVG，实际项目换成真实素材。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage">
+          <div class="stage-mount" data-mount="specimen-card"></div>
+          <p class="stage-caption">悬停或 Tab 聚焦查看图幅 1.025 倍缩放与 2px 轻抬起</p>
+        </div>
+        <div class="code-panel" data-code-panel="specimen-card">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="specimen-card">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="specimen-card">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="specimen-card"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="specimen-card">
+<a href="#recipe-specimen" class="cp-specimen">
+  <div class="cp-specimen-frame">
+    <!-- 示例图为内联 SVG，实际项目换成真实素材 -->
+    <svg class="cp-specimen-media" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="清水混凝土庭院建筑光影（内联 SVG 示例）">
+      <rect width="400" height="300" fill="#dcdad5"/>
+      <polygon points="0,300 0,70 250,42 250,300" fill="#c4c0b8"/>
+      <polygon points="250,42 400,88 400,300 250,300" fill="#8b8780"/>
+      <rect x="74" y="108" width="110" height="192" fill="#464542"/>
+      <polygon points="74,300 184,300 258,242 156,242" fill="#2c2b29"/>
+      <rect x="282" y="118" width="58" height="96" fill="#eceae4"/>
+    </svg>
+  </div>
+  <div class="cp-specimen-foot">
+    <span class="cp-specimen-title">南翼混凝土庭院</span>
+    <span class="cp-specimen-meta">2026</span>
+  </div>
+</a>
+</template>
+    </article>
+
+    <!-- 02 数据卡 -->
+    <article class="recipe" id="recipe-metric">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">02</span>
+          <h3>数据卡（单一主数值 + 迷你趋势线）</h3>
+        </div>
+        <p class="recipe-fit">适用：监控看板首行核心 KPI、单指标健康度概览。不适合：一张卡塞进三四个并列数值或复杂多序列对比。</p>
+        <p class="recipe-meta"><strong>做法：</strong>主数值启用 <code>font-variant-numeric: tabular-nums</code> 防跳动，全卡只强调一个大数字，下方附极简内联 SVG 折线表达近 10 期走势。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage">
+          <div class="stage-mount" data-mount="metric-card"></div>
+        </div>
+        <div class="code-panel" data-code-panel="metric-card">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="metric-card">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="metric-card">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="metric-card"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="metric-card">
+<article class="cp-metric">
+  <p class="cp-metric-label">30 日核心留存率</p>
+  <p class="cp-metric-value">68.4%</p>
+  <svg class="cp-metric-spark" viewBox="0 0 220 46" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="近 10 周留存率稳步上升趋势线">
+    <path d="M2 38 L26 35 L50 37 L74 31 L98 29 L122 25 L146 27 L170 19 L194 14 L214 9 L214 45 L2 45 Z" fill="#18181b" fill-opacity="0.06"/>
+    <path d="M2 38 L26 35 L50 37 L74 31 L98 29 L122 25 L146 27 L170 19 L194 14 L214 9" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="214" cy="9" r="3.5" fill="#18181b"/>
+  </svg>
+  <p class="cp-metric-note">较上周期 +3.2 pt · 样本 14,280</p>
+</article>
+</template>
+    </article>
+
+    <!-- 03 编辑卡 -->
+    <article class="recipe" id="recipe-editorial">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">03</span>
+          <h3>编辑卡（无边框 + 留白与细分隔线）</h3>
+        </div>
+        <p class="recipe-fit">适用：专栏文章、设计方法论、研究简报流。不适合：需要强点击边界的工具操作面板。</p>
+        <p class="recipe-meta"><strong>做法：</strong>彻底去掉边框、圆角底板与阴影，依靠 16:9 顶部图幅、留白间距和一条 <code>1px</code> 细线区分图文，元信息与标题靠字号和颜色清晰分层。示例图为内联 SVG，实际项目换成真实素材。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage stage--paper">
+          <div class="stage-mount" data-mount="editorial-card"></div>
+        </div>
+        <div class="code-panel" data-code-panel="editorial-card">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="editorial-card">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="editorial-card">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="editorial-card"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="editorial-card">
+<article class="cp-editorial">
+  <!-- 示例图为内联 SVG，实际项目换成真实素材 -->
+  <svg class="cp-editorial-media" viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="网格与比例几何插图（内联 SVG 示例）">
+    <rect width="480" height="270" fill="#eceae3"/>
+    <line x1="160" y1="0" x2="160" y2="270" stroke="#c8c5bc" stroke-width="1"/>
+    <line x1="320" y1="0" x2="320" y2="270" stroke="#c8c5bc" stroke-width="1"/>
+    <line x1="0" y1="135" x2="480" y2="135" stroke="#c8c5bc" stroke-width="1"/>
+    <rect x="64" y="48" width="172" height="174" fill="#27272a"/>
+    <circle cx="320" cy="135" r="64" fill="#a8a29e"/>
+    <rect x="320" y="135" width="96" height="87" fill="#fafaf9"/>
+  </svg>
+  <div class="cp-editorial-body">
+    <p class="cp-editorial-meta">界面笔记 · 2026-11-18 · 6 分钟阅读</p>
+    <h4 class="cp-editorial-title">为什么少画边框反而让层级更稳</h4>
+    <p class="cp-editorial-excerpt">当页面里每块内容都被细线框住时，视线只剩网格噪音；换成一致的间距尺度与单条分隔线，主次关系自然浮现。</p>
+  </div>
+</article>
+</template>
+    </article>
+
+    <!-- 04 层叠卡 -->
+    <article class="recipe" id="recipe-stacked">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">04</span>
+          <h3>层叠卡（露出底角 + 悬停扇形散开）</h3>
+        </div>
+        <p class="recipe-fit">适用：精选合集、相册封面、可翻阅套卡或专题打包入口。不适合：单篇普通资讯或系统状态卡。</p>
+        <p class="recipe-meta"><strong>做法：</strong>背后两张底卡用明度递减的纸张底色加柔和投影露出边角，悬停或聚焦时只通过 <code>transform</code> 向右下方轻微散开，直觉传达“一叠可翻”。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage">
+          <div class="stage-mount" data-mount="stacked-card"></div>
+          <p class="stage-caption">悬停或聚焦卡片，观察后方两张叠纸微微散开</p>
+        </div>
+        <div class="code-panel" data-code-panel="stacked-card">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="stacked-card">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="stacked-card">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="stacked-card"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="stacked-card">
+<div class="cp-stack">
+  <span class="cp-stack-layer cp-stack-layer--back" aria-hidden="true"></span>
+  <span class="cp-stack-layer cp-stack-layer--mid" aria-hidden="true"></span>
+  <a href="#recipe-stacked" class="cp-stack-front">
+    <p class="cp-stack-kicker">合集 · 共 12 张样本</p>
+    <h4>印刷网格与留白手札</h4>
+    <p>收录 1960–1985 年瑞士海报与目录版式拆解，点击按顺序翻阅。</p>
+  </a>
+</div>
+</template>
+    </article>
+
+    <!-- 05 原地展开卡 -->
+    <article class="recipe" id="recipe-expand">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">05</span>
+          <h3>原地展开卡（grid-template-rows: 0fr → 1fr）</h3>
+        </div>
+        <p class="recipe-fit">适用：FAQ、版本更新日志、账单明细或参数说明。不适合：包含复杂多栏排版或需要独立链接分享的长内容。</p>
+        <p class="recipe-meta"><strong>可访问性：</strong>触发区用原生 <code>&lt;button aria-expanded aria-controls&gt;</code>，天然支持 Enter / Space 键盘操作；收起时内层设 <code>visibility: hidden</code> 防止焦点落入隐藏区域。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage">
+          <div class="stage-mount" data-mount="expand-card"></div>
+          <p class="stage-caption">点击卡片或用键盘 Enter / Space 原地展开与收起</p>
+        </div>
+        <div class="code-panel" data-code-panel="expand-card">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS + JS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="expand-card">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="expand-card">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="expand-card"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="expand-card">
+<article class="cp-expand" data-expand-card>
+  <button type="button" class="cp-expand-trigger" aria-expanded="false" aria-controls="cp-expand-body-1">
+    <span class="cp-expand-head">
+      <strong>v2.4 渲染管线变更说明</strong>
+      <span>展开查看兼容性与回退细节</span>
+    </span>
+    <svg class="cp-expand-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <div class="cp-expand-panel" id="cp-expand-body-1">
+    <div class="cp-expand-inner">
+      <div class="cp-expand-content">
+        <p>未知高度的内容不再需要估算 max-height。外层用 CSS Grid 从 0fr 过渡到 1fr，收起时内容区保持 visibility: hidden。</p>
+        <p>当系统开启“减弱动态效果”时，过渡时长归零，直接切换展开状态。</p>
+      </div>
+    </div>
+  </div>
+</article>
+</template>
+    </article>
+
+    <!-- 06 票券卡 -->
+    <article class="recipe" id="recipe-ticket">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">06</span>
+          <h3>票券卡（镂空缺口 + 虚线 + CSS 条码）</h3>
+        </div>
+        <p class="recipe-fit">适用：演出门票、核销凭证、优惠券、活动入场证。不适合：普通文章摘要或系统配置列表。</p>
+        <p class="recipe-meta"><strong>做法：</strong>双半幅 <code>radial-gradient</code> 遮罩沿副券固定高度 <code>--stub-h</code> 精确镂空左右半圆缺口（适配任意背景色），配合虚线撕裂线与 <code>repeating-linear-gradient</code> 条码装饰，零图片依赖。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage">
+          <div class="stage-mount" data-mount="ticket-card"></div>
+        </div>
+        <div class="code-panel" data-code-panel="ticket-card">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="ticket-card">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="ticket-card">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="ticket-card"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="ticket-card">
+<article class="cp-ticket">
+  <div class="cp-ticket-main">
+    <p class="cp-ticket-kicker">ADMISSION PASS · 展览入场券</p>
+    <h4 class="cp-ticket-title">平面秩序与材料展</h4>
+    <dl class="cp-ticket-fields">
+      <div><dt>日期</dt><dd>2026-12-18</dd></div>
+      <div><dt>入场时段</dt><dd>14:00 – 16:30</dd></div>
+      <div><dt>展厅</dt><dd>西馆 3F</dd></div>
+      <div><dt>席位</dt><dd>B-14</dd></div>
+    </dl>
+  </div>
+  <div class="cp-ticket-stub">
+    <div class="cp-ticket-barcode" aria-hidden="true"></div>
+    <p class="cp-ticket-code">YN-2026-0842-B14</p>
+  </div>
+</article>
+</template>
+    </article>
+
+    <!-- 07 界面切片卡 -->
+    <article class="recipe" id="recipe-slice">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">07</span>
+          <h3>界面切片卡（画布 + 裁切进来的真实界面）</h3>
+        </div>
+        <p class="recipe-fit">适用：软件产品的功能特性、官网首屏下方的“产品长什么样”。不适合：没有界面可展示的实体产品，或者需要逐行读清的完整表格。</p>
+        <p class="recipe-meta"><strong>做法：</strong>只有两层：带底色的画布，加一块 1:1 的真实 HTML 界面。界面比画布更宽更高，从右缘和下缘被裁切进来，裁切处 64px 渐变淡出，淡出不压住主操作。内圆角 = 外圆角 − 内边距。示例界面和数据是虚构的，实际项目换成自己的产品界面。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage">
+          <div class="stage-mount" data-mount="slice-card"></div>
+        </div>
+        <div class="code-panel" data-code-panel="slice-card">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="slice-card">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="slice-card">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="slice-card"></code></pre>
+        </div>
+      </div>
+<template data-recipe="slice-card">
+<article class="cp-slice">
+  <div class="cp-slice-stage">
+    <div class="cp-slice-ui" aria-hidden="true">
+      <div class="cp-slice-bar"><strong>部署记录</strong><span>近 24 小时</span></div>
+      <ul class="cp-slice-rows">
+        <li><span>api-gateway</span><span class="cp-slice-dot">成功</span></li>
+        <li><span>web</span><span class="cp-slice-dot">成功</span></li>
+        <li><span>worker</span><span class="cp-slice-dot warn">重试中</span></li>
+        <li><span>web</span><span class="cp-slice-dot">成功</span></li>
+        <li><span>api-gateway</span><span class="cp-slice-dot">成功</span></li>
+        <li><span>web</span><span class="cp-slice-dot">成功</span></li>
+        <li><span>worker</span><span class="cp-slice-dot">成功</span></li>
+        <li><span>api-gateway</span><span class="cp-slice-dot">成功</span></li>
+      </ul>
+    </div>
+  </div>
+  <p class="cp-slice-cap"><strong>部署流水线</strong><span>每次发布的状态，一眼看完</span></p>
+</article>
+</template>
+    </article>
+  </section>
+
+  <!-- ==================== 第二部分：空间折展容器 ==================== -->
+  <section class="group-section" id="spatial" aria-labelledby="cat-spatial">
+    <div class="group-head">
+      <h2 id="cat-spatial">二、空间折展容器（View Transitions + Grid 重排）</h2>
+      <p class="group-sub">原地展开成更大面板，同容器内其他卡片让开位置，不跳页也不盖成浮层。</p>
+    </div>
+
+    <article class="recipe" id="recipe-spatial">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">08</span>
+          <h3>网格原地折展容器</h3>
+        </div>
+        <p class="recipe-fit"><strong>适合：</strong>相册、作品集、设计素材墙里点开看详情而不跳页、保留周围上下文。<strong>不适合：</strong>数据密集的后台表格、需要同时展开对比多项内容的场景。</p>
+        <p class="recipe-meta"><strong>实现要点：</strong>通过 <code>document.startViewTransition</code> 驱动 <code>grid-column: span 2; grid-row: span 2</code>（手机端 <code>grid-column: 1 / -1</code> 占满整行）与 <code>grid-auto-flow: dense</code> 自然重排；不支持 View Transitions 或开启弱动态时同步切换。展开后焦点移入详情面板，按“收起”、<code>Escape</code> 或点击容器外遮罩后焦点回到触发卡片。示例图为内联 SVG，实际项目换成真实素材。</p>
+      </div>
+
+      <div class="recipe-stack">
+        <div class="stage stage--wide">
+          <div class="stage-mount" data-mount="spatial-stage"></div>
+          <p class="stage-caption">点击任意卡片在网格原地展开；按“收起”、Escape 键或点击网格外遮罩收回</p>
+        </div>
+
+        <div class="code-panel" data-code-panel="spatial-stage">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS + JS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="spatial-stage">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="spatial-stage">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="spatial-stage"></code></pre>
+        </div>
+      </div>
+
+      <template data-recipe="spatial-stage">
+<div class="sp-shell" data-spatial>
+  <div class="sp-scrim" data-sp-scrim hidden aria-hidden="true"></div>
+  <div class="sp-grid" data-sp-grid>
+    <article class="sp-card" data-sp-card="1" style="--vt: sp-c1">
+      <button type="button" class="sp-trigger" aria-expanded="false">
+        <svg class="sp-thumb" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="320" height="200" fill="#e5e3dc"/>
+          <rect x="36" y="34" width="124" height="132" fill="#27272a"/>
+          <circle cx="222" cy="100" r="52" fill="#9a958b"/>
+        </svg>
+        <div class="sp-compact-copy"><strong>01 灰泥展台</strong><span>空间装置 · 2026</span></div>
+      </button>
+      <div class="sp-detail" tabindex="-1" role="region" aria-labelledby="sp-t-1" hidden>
+        <div class="sp-detail-head">
+          <div><h4 id="sp-t-1">01 灰泥展台</h4><p class="sp-detail-sub">空间装置 · 杭州 · 2026</p></div>
+          <button type="button" class="sp-close">收起</button>
+        </div>
+        <svg class="sp-detail-art" viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="灰泥展台展开示意图（内联 SVG 示例）">
+          <rect width="480" height="240" fill="#e5e3dc"/>
+          <rect x="48" y="32" width="180" height="176" fill="#27272a"/>
+          <circle cx="332" cy="120" r="72" fill="#9a958b"/>
+          <rect x="296" y="120" width="128" height="88" fill="#f5f5f4"/>
+        </svg>
+        <p class="sp-detail-desc">以三面素色灰泥体块构成半开放陈列台，自然光从北侧高窗切入，随昼夜改变阴影边界。面板在原网格内跨 2 列 2 行展开，其余样本自动让位。</p>
+        <p class="sp-detail-meta"><span>尺寸 4.2 × 2.8 m</span><span>材质 石灰砂浆</span><span>状态 已落成</span></p>
+      </div>
+    </article>
+
+    <article class="sp-card" data-sp-card="2" style="--vt: sp-c2">
+      <button type="button" class="sp-trigger" aria-expanded="false">
+        <svg class="sp-thumb" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="320" height="200" fill="#dce3e8"/>
+          <polygon points="0,200 170,40 320,200" fill="#334155"/>
+          <rect x="210" y="36" width="66" height="66" fill="#94a3b8"/>
+        </svg>
+        <div class="sp-compact-copy"><strong>02 折面声学板</strong><span>工业设计 · 2026</span></div>
+      </button>
+      <div class="sp-detail" tabindex="-1" role="region" aria-labelledby="sp-t-2" hidden>
+        <div class="sp-detail-head">
+          <div><h4 id="sp-t-2">02 折面声学板</h4><p class="sp-detail-sub">工业设计 · 吸音模块 · 2026</p></div>
+          <button type="button" class="sp-close">收起</button>
+        </div>
+        <svg class="sp-detail-art" viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="折面声学板展开示意图（内联 SVG 示例）">
+          <rect width="480" height="240" fill="#dce3e8"/>
+          <polygon points="0,240 220,36 440,240" fill="#334155"/>
+          <rect x="330" y="36" width="102" height="102" fill="#94a3b8"/>
+        </svg>
+        <p class="sp-detail-desc">模压再生毛毡折面单元，单块重 680g，免打孔磁吸拼接，针对开放式办公区中高频混响做定向吸收。</p>
+        <p class="sp-detail-meta"><span>单元 600 × 600 mm</span><span>降噪系数 NRC 0.85</span><span>配色 岩灰</span></p>
+      </div>
+    </article>
+
+    <article class="sp-card" data-sp-card="3" style="--vt: sp-c3">
+      <button type="button" class="sp-trigger" aria-expanded="false">
+        <svg class="sp-thumb" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="320" height="200" fill="#e6dfd8"/>
+          <rect x="44" y="42" width="232" height="28" fill="#57534e"/>
+          <rect x="44" y="86" width="168" height="28" fill="#78716c"/>
+          <rect x="44" y="130" width="108" height="28" fill="#a8a29e"/>
+        </svg>
+        <div class="sp-compact-copy"><strong>03 杂志字阶表</strong><span>字体排印 · 2025</span></div>
+      </button>
+      <div class="sp-detail" tabindex="-1" role="region" aria-labelledby="sp-t-3" hidden>
+        <div class="sp-detail-head">
+          <div><h4 id="sp-t-3">03 杂志字阶表</h4><p class="sp-detail-sub">字体排印 · 出版规范 · 2025</p></div>
+          <button type="button" class="sp-close">收起</button>
+        </div>
+        <svg class="sp-detail-art" viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="杂志字阶表展开示意图（内联 SVG 示例）">
+          <rect width="480" height="240" fill="#e6dfd8"/>
+          <rect x="48" y="42" width="360" height="34" fill="#57534e"/>
+          <rect x="48" y="96" width="264" height="34" fill="#78716c"/>
+          <rect x="48" y="150" width="176" height="34" fill="#a8a29e"/>
+        </svg>
+        <p class="sp-detail-desc">面向中英混排季刊的 6 级比例字阶，固定 4pt 基线网格，正文行宽锁在 34–38 个汉字区间以控制扫视回行疲劳。</p>
+        <p class="sp-detail-meta"><span>基线 4 pt</span><span>正文 10.5 / 18 pt</span><span>栏宽 12 栏</span></p>
+      </div>
+    </article>
+
+    <article class="sp-card" data-sp-card="4" style="--vt: sp-c4">
+      <button type="button" class="sp-trigger" aria-expanded="false">
+        <svg class="sp-thumb" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="320" height="200" fill="#dde5df"/>
+          <circle cx="110" cy="100" r="60" fill="#3f6250"/>
+          <circle cx="204" cy="100" r="60" fill="#84a595" fill-opacity="0.78"/>
+        </svg>
+        <div class="sp-compact-copy"><strong>04 植物染色谱</strong><span>材质实验 · 2025</span></div>
+      </button>
+      <div class="sp-detail" tabindex="-1" role="region" aria-labelledby="sp-t-4" hidden>
+        <div class="sp-detail-head">
+          <div><h4 id="sp-t-4">04 植物染色谱</h4><p class="sp-detail-sub">材质实验 · 织物样本 · 2025</p></div>
+          <button type="button" class="sp-close">收起</button>
+        </div>
+        <svg class="sp-detail-art" viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="植物染色谱展开示意图（内联 SVG 示例）">
+          <rect width="480" height="240" fill="#dde5df"/>
+          <circle cx="182" cy="120" r="78" fill="#3f6250"/>
+          <circle cx="298" cy="120" r="78" fill="#84a595" fill-opacity="0.8"/>
+        </svg>
+        <p class="sp-detail-desc">采集艾草、核桃青皮与板蓝根三组染液，在亚麻与棉布上记录三次复染的明度与耐晒偏移，整理成数字界面低饱和底色参考。</p>
+        <p class="sp-detail-meta"><span>样本 36 组</span><span>基底 粗支亚麻</span><span>光源 D65</span></p>
+      </div>
+    </article>
+
+    <article class="sp-card" data-sp-card="5" style="--vt: sp-c5">
+      <button type="button" class="sp-trigger" aria-expanded="false">
+        <svg class="sp-thumb" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="320" height="200" fill="#e4e4e7"/>
+          <rect x="64" y="42" width="192" height="116" rx="14" fill="#18181b"/>
+          <circle cx="122" cy="100" r="24" fill="#e4e4e7"/>
+          <rect x="168" y="84" width="60" height="32" rx="4" fill="#71717a"/>
+        </svg>
+        <div class="sp-compact-copy"><strong>05 旋钮计时器</strong><span>硬件原型 · 2026</span></div>
+      </button>
+      <div class="sp-detail" tabindex="-1" role="region" aria-labelledby="sp-t-5" hidden>
+        <div class="sp-detail-head">
+          <div><h4 id="sp-t-5">05 旋钮计时器</h4><p class="sp-detail-sub">硬件原型 · 桌面工具 · 2026</p></div>
+          <button type="button" class="sp-close">收起</button>
+        </div>
+        <svg class="sp-detail-art" viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="旋钮计时器展开示意图（内联 SVG 示例）">
+          <rect width="480" height="240" fill="#e4e4e7"/>
+          <rect x="96" y="42" width="288" height="156" rx="18" fill="#18181b"/>
+          <circle cx="182" cy="120" r="38" fill="#e4e4e7"/>
+          <rect x="252" y="96" width="92" height="48" rx="6" fill="#71717a"/>
+        </svg>
+        <p class="sp-detail-desc">无屏幕蓝牙伴随计时器，靠 24 格阻尼编码器快速设定 5–60 分钟专注周期，侧边仅保留单排点阵指示灯。</p>
+        <p class="sp-detail-meta"><span>机身 阳极氧化铝</span><span>续航 45 天</span><span>重量 185 g</span></p>
+      </div>
+    </article>
+
+    <article class="sp-card" data-sp-card="6" style="--vt: sp-c6">
+      <button type="button" class="sp-trigger" aria-expanded="false">
+        <svg class="sp-thumb" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="320" height="200" fill="#ebe7df"/>
+          <line x1="40" y1="156" x2="280" y2="44" stroke="#27272a" stroke-width="6"/>
+          <line x1="40" y1="44" x2="280" y2="156" stroke="#a1a1aa" stroke-width="2"/>
+          <circle cx="160" cy="100" r="14" fill="#18181b"/>
+        </svg>
+        <div class="sp-compact-copy"><strong>06 导视箭头集</strong><span>符号系统 · 2025</span></div>
+      </button>
+      <div class="sp-detail" tabindex="-1" role="region" aria-labelledby="sp-t-6" hidden>
+        <div class="sp-detail-head">
+          <div><h4 id="sp-t-6">06 导视箭头集</h4><p class="sp-detail-sub">符号系统 · 交通空间 · 2025</p></div>
+          <button type="button" class="sp-close">收起</button>
+        </div>
+        <svg class="sp-detail-art" viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="导视箭头集展开示意图（内联 SVG 示例）">
+          <rect width="480" height="240" fill="#ebe7df"/>
+          <line x1="64" y1="192" x2="416" y2="48" stroke="#27272a" stroke-width="8"/>
+          <line x1="64" y1="48" x2="416" y2="192" stroke="#a1a1aa" stroke-width="2.5"/>
+          <circle cx="240" cy="120" r="18" fill="#18181b"/>
+        </svg>
+        <p class="sp-detail-desc">按 15 米远距识别测试重绘的 8 向导视箭头，刻意收窄矢尾与矢头夹角，在弱光走廊里依然容易分辨指向。</p>
+        <p class="sp-detail-meta"><span>测试视距 15 m</span><span>线宽比 1 : 6</span><span>格式 SVG</span></p>
+      </div>
+    </article>
+  </div>
+</div>
+</template>
+    </article>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    yan-ui 技术小样 · 零外部依赖 · 所有演示与代码区均由同源 <code>&lt;template&gt;</code>、<code>&lt;style data-recipe&gt;</code> 与 <code>&lt;script data-recipe&gt;</code> 生成。
+  </div>
+</footer>
+
+<!-- 1) 挂载所有 <template data-recipe> 到演示舞台 -->
+<script>
+  document.querySelectorAll("template[data-recipe]").forEach((tpl) => {
+    const id = tpl.dataset.recipe;
+    const mount = document.querySelector(`[data-mount="${id}"]`);
+    if (mount) mount.appendChild(tpl.content.cloneNode(true));
+  });
+</script>
+
+<!-- 2) 交互源码（实际执行，与代码区显示一字不差） -->
+<script data-recipe="expand-card">
+{
+  const card = document.querySelector("[data-expand-card]");
+  const trigger = card?.querySelector(".cp-expand-trigger");
+  if (card && trigger) {
+    trigger.addEventListener("click", () => {
+      const open = card.classList.toggle("is-open");
+      trigger.setAttribute("aria-expanded", String(open));
+    });
+  }
+}
+</script>
+
+<script data-recipe="spatial-stage">
+{
+  const shell = document.querySelector("[data-spatial]");
+  const grid = shell?.querySelector("[data-sp-grid]");
+  const scrim = shell?.querySelector("[data-sp-scrim]");
+  if (shell && grid && scrim) {
+    let activeCard = null;
+
+    const runTransition = (update, after) => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!document.startViewTransition || reduced) {
+        update();
+        after?.();
+        return;
+      }
+      const vt = document.startViewTransition(update);
+      vt.updateCallbackDone.then(() => after?.());
+    };
+
+    const setCardState = (card, open) => {
+      card.classList.toggle("is-expanded", open);
+      const trigger = card.querySelector(".sp-trigger");
+      const detail = card.querySelector(".sp-detail");
+      trigger.hidden = open;
+      trigger.setAttribute("aria-expanded", String(open));
+      detail.hidden = !open;
+    };
+
+    const openCard = (card) => {
+      if (activeCard === card) return;
+      const prev = activeCard;
+      runTransition(
+        () => {
+          if (prev) setCardState(prev, false);
+          setCardState(card, true);
+          activeCard = card;
+          grid.classList.add("has-expanded");
+          scrim.hidden = false;
+        },
+        () => card.querySelector(".sp-detail").focus({ preventScroll: true })
+      );
+    };
+
+    const closeActive = () => {
+      if (!activeCard) return;
+      const prev = activeCard;
+      runTransition(
+        () => {
+          setCardState(prev, false);
+          activeCard = null;
+          grid.classList.remove("has-expanded");
+          scrim.hidden = true;
+        },
+        () => prev.querySelector(".sp-trigger").focus({ preventScroll: true })
+      );
+    };
+
+    grid.addEventListener("click", (e) => {
+      const closeBtn = e.target.closest(".sp-close");
+      if (closeBtn) { closeActive(); return; }
+      const trigger = e.target.closest(".sp-trigger");
+      if (trigger) openCard(trigger.closest(".sp-card"));
+    });
+
+    scrim.addEventListener("click", closeActive);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && activeCard) closeActive();
+    });
+  }
+}
+</script>
+
+<!-- 3) 从同源 <template>、<style data-recipe>、<script data-recipe> 生成代码区 -->
+<script>
+  const snippets = new Map();
+
+  document.querySelectorAll("template[data-recipe]").forEach((tpl) => {
+    const id = tpl.dataset.recipe;
+    const styleEl = document.querySelector(`style[data-recipe="${id}"]`);
+    const scriptEl = document.querySelector(`script[data-recipe="${id}"]`);
+    const codeEl = document.querySelector(`code[data-code="${id}"]`);
+    if (!codeEl) return;
+
+    const parts = [];
+    parts.push(tpl.innerHTML.trim());
+    if (styleEl) parts.push(`<style>\n${styleEl.textContent.trim()}\n</style>`);
+    if (scriptEl) parts.push(`<script>\n${scriptEl.textContent.trim()}\n<\/script>`);
+
+    const fullText = parts.join("\n\n");
+    snippets.set(id, fullText);
+    codeEl.textContent = fullText;
+  });
+
+  document.querySelectorAll(".copy-btn[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const text = snippets.get(btn.dataset.copy) || "";
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      const prev = btn.textContent;
+      btn.textContent = "已复制";
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+
+  document.querySelectorAll(".toggle-code-btn[data-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const panel = document.querySelector(`[data-code-panel="${btn.dataset.toggle}"]`);
+      if (!panel) return;
+      const expanded = panel.classList.toggle("is-expanded");
+      btn.textContent = expanded ? "收起代码" : "展开全部";
+    });
+  });
+</script>
+</body>
+</html>

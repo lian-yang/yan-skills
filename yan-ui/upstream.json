@@ -1,0 +1,80 @@
+{
+  "extends": "oil-ui",
+  "upstream_dir": "~/.agents/skills/oil-ui",
+  "tested_version": "0.34.11",
+  "files": [
+    "SKILL.md",
+    "references/light-path.md",
+    "references/image-ideation.md",
+    "references/media.md",
+    "references/visual-review.md",
+    "references/ux-review.md",
+    "references/reviewer-manual.md",
+    "references/layout-and-viewport.md",
+    "references/design-direction.md",
+    "references/direction-persuasion.md",
+    "references/visual-language.md",
+    "references/play.md",
+    "scripts/shoot.mjs",
+    "scripts/chrome.mjs",
+    "scripts/measure_reference.py"
+  ],
+  "anchors": [
+    {"file": "SKILL.md", "text": "## 选择范围", "note": "入口里追加的路由行挂在这一节的表里"},
+    {"file": "SKILL.md", "text": "先静默读 `node <skill>/scripts/oiloil-image.mjs pref`", "note": "生图路由那一条，已替换成走 Codex imagegen"},
+    {"file": "SKILL.md", "text": "要不要用生图积分", "note": "“接下来可以做”里关于生图代价的说法，已替换"},
+    {"file": "SKILL.md", "text": "表单、复杂状态与浮层的专项设计细则不在本版本内", "note": "好用一节补的就是这句话缺的内容"},
+    {"file": "SKILL.md", "text": "存量项目里优化 UI、改流程或加新功能", "note": "老项目那一行接在上游这一行后面"},
+    {"file": "SKILL.md", "text": "把用户已认可的原型实现为真实项目的代码", "note": "原型落地那一行接在上游这一行后面"},
+    {"file": "SKILL.md", "text": "整理或沉淀项目设计规范", "note": "设计规范那一行接在上游这一行后面"},
+    {"file": "SKILL.md", "text": "单个组件，要打磨到极致或做出辨识度", "note": "组件打磨的入口"},
+    {"file": "SKILL.md", "text": "## 按需再读"},
+    {"file": "SKILL.md", "text": "### 接下来可以做"},
+    {"file": "references/light-path.md", "text": "## 1. 动手前写六行"},
+    {"file": "references/light-path.md", "text": "## 3. 截图，看，改"},
+    {"file": "references/light-path.md", "text": "## 4. 一轮独立评审"},
+    {"file": "references/light-path.md", "text": "## 5. 交付"},
+    {"file": "references/image-ideation.md", "text": "## 何时探测生图能力并让用户选择", "note": "生图替换清单里的一行"},
+    {"file": "references/image-ideation.md", "text": "正式多屏落地页优先「逐屏 `1536×1024` + 星型 `--ref`」", "note": "多屏的 --ref 已换成参考图路径的写法"},
+    {"file": "references/image-ideation.md", "text": "纯净底图净板重绘与比例锁", "note": "净板重绘的 --ref 已换"},
+    {"file": "references/image-ideation.md", "text": "## 检查、测量与响应式实现"},
+    {"file": "references/media.md", "text": "读取 `node <skill>/scripts/oiloil-image.mjs pref` 决定工具路由", "note": "生图替换清单里的一行"},
+    {"file": "references/visual-review.md", "text": "【全新界面与改版评审】"},
+    {"file": "references/visual-review.md", "text": "【存量已有界面润色评审】"},
+    {"file": "references/ux-review.md", "text": "按照【轻量 UX 走查】执行", "note": "同路径复核在这段提示词后面加话"},
+    {"file": "references/reviewer-manual.md", "text": "保留：", "note": "已确认清单和深度打磨都引用这一行"},
+    {"file": "references/layout-and-viewport.md", "text": "## 响应式与验证重点"},
+    {"file": "references/play.md", "text": "## 先盘点特有对象与状态"},
+    {"file": "references/design-direction.md", "text": "## 差异检验", "note": "方向撞车检查接在这一节后面"},
+    {"file": "references/direction-persuasion.md", "text": "# 说服型页面首屏骨架"},
+    {"file": "scripts/shoot.mjs", "text": "--stitch <图片>"},
+    {"file": "scripts/shoot.mjs", "text": "--mark \"1=<选择器>;...\""},
+    {"file": "scripts/shoot.mjs", "text": "--evidence"},
+    {"file": "scripts/shoot.mjs", "text": "--match-width <像素>"},
+    {"file": "scripts/shoot.mjs", "text": "--mask"},
+    {"file": "scripts/shoot.mjs", "text": "--frames <帧数>"},
+    {"file": "scripts/shoot.mjs", "text": "--zoom <倍数,...>"},
+    {"file": "scripts/shoot.mjs", "text": "--selector <选择器>"},
+    {"file": "scripts/shoot.mjs", "text": "--full"},
+    {"file": "scripts/shoot.mjs", "text": "--steps \"<动作>\""},
+    {"file": "scripts/shoot.mjs", "text": "--size <尺寸,...>"},
+    {"file": "scripts/shoot.mjs", "text": "--out <目录>"},
+    {"file": "references/image-ideation.md", "text": "measure_reference.py", "note": "原型落地时用它量原型的颜色和分栏比例"}
+  ],
+  "exports": [
+    {"file": "scripts/chrome.mjs", "name": "createChrome", "note": "scripts/browser.mjs 用它启动隔离的 Chrome"}
+  ],
+  "copies": [],
+  "uses": [
+    {
+      "name": "imagegen",
+      "files": ["SKILL.md"],
+      "anchors": [
+        {"file": "SKILL.md", "text": "## 启动命令"},
+        {"file": "SKILL.md", "text": "## 提示词怎么写"},
+        {"file": "SKILL.md", "text": "## 验收：三道检查，缺一道漏一类问题"},
+        {"file": "SKILL.md", "text": "## 压缩与落盘"}
+      ]
+    }
+  ]
+}

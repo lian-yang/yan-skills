@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>视觉特效做法库 — 流光、点阵、流动渐变</title>
+
+<!-- 页面外框样式：克制的中性编辑排版，不参与可复制源码 -->
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #f2f2f0;
+    --surface-code: #f4f4f5;
+    --ink: #18181b;
+    --ink-2: #3f3f46;
+    --ink-muted: #52525b;
+    --line: #e4e4e7;
+    --focus: #2563eb;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* 不开全局平滑滚动：截图工具和读屏软件的程序化滚动需要一步到位。 */
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 40px);
+  }
+
+  /* 顶部导航：仅底部分隔线，无色块装饰 */
+  .site-header {
+    border-bottom: 1px solid var(--line);
+    padding: 20px 0 18px;
+  }
+
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  .site-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .site-nav a {
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 2px 0;
+  }
+
+  .site-nav a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .site-nav a:focus-visible,
+  .copy-btn:focus-visible,
+  .toggle-code-btn:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* 页头说明与总原则 */
+  .hero {
+    padding: 44px 0 36px;
+  }
+
+  .hero h1 {
+    margin: 0 0 16px;
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .principles {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .hero-note {
+    margin: 14px 0 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* 分组标题 */
+  .group-section {
+    padding-top: 24px;
+  }
+
+  .group-head {
+    border-top: 2px solid var(--ink);
+    padding: 18px 0 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
+  .group-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .group-sub {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+
+  /* 单个做法区块 */
+  .recipe {
+    border-top: 1px solid var(--line);
+    padding: 36px 0 44px;
+  }
+
+  .recipe:first-of-type {
+    border-top: none;
+    padding-top: 24px;
+  }
+
+  .recipe-head {
+    margin-bottom: 20px;
+    max-width: 74ch;
+  }
+
+  .recipe-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .recipe-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .recipe-head h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .recipe-fit {
+    margin: 0 0 8px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .recipe-meta {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .recipe-meta strong {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  /* 演示与代码双栏布局 */
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .recipe-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+
+  /* 演示舞台：纯底色区分，不用四边硬框 */
+  .stage {
+    min-width: 0;
+    border-radius: 12px;
+    padding: 32px 24px;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+  }
+
+  .stage--dark {
+    background: #111115;
+    color: #f4f4f5;
+  }
+
+  .stage--tight {
+    padding: 20px;
+  }
+
+  .stage-mount {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .stage-caption {
+    margin: 14px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  .stage--dark .stage-caption {
+    color: #a1a1aa;
+  }
+
+  /* 代码面板：与演示同源生成，浅灰底无四边框 */
+  .code-panel {
+    min-width: 0;
+    background: var(--surface-code);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .code-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .code-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .copy-btn,
+  .toggle-code-btn {
+    appearance: none;
+    border: none;
+    background: #e4e4e7;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+
+  .copy-btn:hover,
+  .toggle-code-btn:hover {
+    background: #d4d4d8;
+  }
+
+  .code-pre {
+    margin: 0;
+    padding: 14px 16px;
+    max-height: 360px;
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: #1f2937;
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  .code-panel.is-expanded .code-pre {
+    max-height: none;
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding: 28px 0 48px;
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+</style>
+
+<!-- ==================== 做法源码（实际生效 CSS，与页面代码区完全一致） ==================== -->
+
+<!-- 01 扫光 -->
+<style data-recipe="sweep">
+.fx-sweep-demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.fx-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fx-sweep::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 56%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 82%
+  );
+  transform: translate3d(-180%, 0, 0) skewX(-18deg);
+  animation: fx-sweep-pass 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes fx-sweep-pass {
+  0%   { transform: translate3d(-180%, 0, 0) skewX(-18deg); }
+  36%  { transform: translate3d(340%, 0, 0) skewX(-18deg); }
+  100% { transform: translate3d(340%, 0, 0) skewX(-18deg); }
+}
+
+.fx-sweep-card {
+  width: 100%;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: #1c1c22;
+  color: #f4f4f5;
+}
+
+.fx-sweep-card h4 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.fx-sweep-card p {
+  margin: 0;
+  font-size: 13px;
+  color: #c4c4cc;
+}
+
+.fx-sweep-btn {
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  background: #27272f;
+  color: #fafafa;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-sweep::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+</style>
+
+<!-- 02 流动描边 -->
+<style data-recipe="border-flow">
+@property --fx-angle {
+  syntax: "<angle>";
+  initial-value: 40deg;
+  inherits: false;
+}
+
+.fx-border-card {
+  position: relative;
+  width: 100%;
+  max-width: 310px;
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: #18181f;
+  color: #f4f4f5;
+  isolation: isolate;
+}
+
+/* 不支持 @property 时 --fx-angle 无法插值，停在 40deg 静态亮角 */
+.fx-border-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid transparent;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--fx-angle, 40deg),
+    rgba(255, 255, 255, 0.14) 0deg 265deg,
+    #60a5fa 315deg,
+    #f8fafc 342deg,
+    rgba(255, 255, 255, 0.14) 360deg
+  ) border-box;
+  -webkit-mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0) border-box;
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0) border-box;
+  mask-composite: exclude;
+  animation: fx-border-spin 4.5s linear infinite;
+}
+
+/* 不支持 mask-composite 时退回普通静态细描边 */
+@supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .fx-border-card {
+    box-shadow: inset 0 0 0 1.5px rgba(147, 197, 253, 0.45);
+  }
+  .fx-border-card::before {
+    display: none;
+  }
+}
+
+@keyframes fx-border-spin {
+  to { --fx-angle: 400deg; }
+}
+
+.fx-border-card h4 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.fx-border-card p {
+  margin: 0;
+  font-size: 13px;
+  color: #c4c4cc;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-border-card::before {
+    animation: none;
+    --fx-angle: 40deg;
+  }
+}
+</style>
+
+<!-- 03 虹彩文字 -->
+<style data-recipe="iridescent">
+.fx-iri-wrap {
+  text-align: center;
+  padding: 12px 8px;
+}
+
+.fx-iri-title {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 5vw, 38px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  /* 不支持 background-clip: text 时的实色退路 */
+  color: #f4f4f5;
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .fx-iri-title {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background-image: linear-gradient(
+      110deg,
+      #93c5fd 0%,
+      #e9d5ff 32%,
+      #99f6e4 66%,
+      #93c5fd 100%
+    );
+    background-size: 240% 100%;
+    background-position: 0% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: fx-iri-shift 8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes fx-iri-shift {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+
+.fx-iri-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #c4c4cc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-iri-title {
+    animation: none;
+    background-position: 35% 50%;
+  }
+}
+</style>
+
+<!-- 04 珠光材质 -->
+<style data-recipe="pearl">
+.fx-pearl {
+  --px: 66%;
+  --py: 34%;
+  --tx: 14px;
+  --ty: -10px;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 316px;
+  padding: 24px;
+  border-radius: 14px;
+  color: #18181b;
+  background:
+    radial-gradient(circle at var(--px) var(--py), rgba(255, 255, 255, 0.92), transparent 56%),
+    linear-gradient(128deg, #e7e9f2 0%, #f3ebf2 34%, #e5f1ef 68%, #ebe8e3 100%);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08), 0 8px 24px rgba(24, 24, 27, 0.06);
+}
+
+.fx-pearl-glare {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(216, 180, 254, 0.22) 28%,
+    rgba(125, 211, 252, 0.16) 48%,
+    transparent 68%
+  );
+  transform: translate3d(var(--tx), var(--ty), 0);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fx-pearl-body {
+  position: relative;
+  z-index: 1;
+}
+
+.fx-pearl-kicker {
+  margin: 0 0 18px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #3f3f46;
+}
+
+.fx-pearl h4 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.fx-pearl p {
+  margin: 0;
+  font-size: 13px;
+  color: #3f3f46;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-pearl-glare {
+    transition: none;
+    transform: translate3d(14px, -10px, 0);
+  }
+}
+</style>
+
+<!-- 05 点阵网格底纹 -->
+<style data-recipe="dot-grid">
+.fx-dots {
+  --gx: 68%;
+  --gy: 46%;
+  position: relative;
+  width: 100%;
+  min-height: 204px;
+  border-radius: 10px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-color: #fafaf9;
+  /* 基础稀疏点阵 */
+  background-image: radial-gradient(circle, #a1a1aa 1.15px, transparent 1.15px);
+  background-size: 18px 18px;
+  overflow: hidden;
+}
+
+/* 局部加密层：用径向 mask 随指针或滚动位置产生疏密变化 */
+.fx-dots::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, #18181b 1.35px, transparent 1.35px);
+  background-size: 9px 9px;
+  -webkit-mask-image: radial-gradient(circle 120px at var(--gx) var(--gy), #000 0%, transparent 100%);
+  mask-image: radial-gradient(circle 120px at var(--gx) var(--gy), #000 0%, transparent 100%);
+}
+
+.fx-dots-text {
+  position: relative;
+  z-index: 1;
+  background: rgba(250, 250, 249, 0.88);
+  padding: 8px 12px;
+  border-radius: 6px;
+  width: fit-content;
+}
+
+.fx-dots-text strong {
+  display: block;
+  font-size: 14px;
+  color: #18181b;
+}
+
+.fx-dots-text span {
+  font-size: 12px;
+  color: #52525b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-dots {
+    --gx: 68%;
+    --gy: 46%;
+  }
+}
+</style>
+
+<!-- 06 半调图像 -->
+<style data-recipe="halftone">
+.fx-ht-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.fx-ht-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fx-ht-media {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: block;
+  border-radius: 8px;
+  background: #f8f7f4;
+}
+
+.fx-ht-slot span {
+  font-size: 12px;
+  color: #52525b;
+  text-align: center;
+}
+</style>
+
+<!-- 07 点阵数字（纯 CSS 5x7） -->
+<style data-recipe="dot-digits">
+.fx-led-board {
+  --s: 7px;
+  --d: 4.5px;
+  --off: #27272c;
+  --on: #f59e0b;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 22px;
+  border-radius: 12px;
+  background: #141418;
+  color: var(--on);
+}
+
+.fx-led-digit,
+.fx-led-colon {
+  position: relative;
+  height: calc(var(--s) * 7);
+  overflow: hidden;
+  /* 未点亮的 5x7 网格底点 */
+  background-image: radial-gradient(circle, var(--off) calc(var(--d) / 2), transparent calc(var(--d) / 2 + 0.4px));
+  background-size: var(--s) var(--s);
+  --x0: calc(var(--s) * 1); --x1: calc(var(--s) * 2); --x2: calc(var(--s) * 3);
+  --x3: calc(var(--s) * 4); --x4: calc(var(--s) * 5);
+  --y0: 0px; --y1: calc(var(--s) * 1); --y2: calc(var(--s) * 2);
+  --y3: calc(var(--s) * 3); --y4: calc(var(--s) * 4); --y5: calc(var(--s) * 5); --y6: calc(var(--s) * 6);
+}
+
+.fx-led-digit { width: calc(var(--s) * 5); }
+.fx-led-colon { width: var(--s); }
+
+/* 基准圆放在左侧一格外，所有亮起圆点都由 box-shadow 投射进 5x7 区域 */
+.fx-led-digit::before,
+.fx-led-colon::before {
+  content: "";
+  position: absolute;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  left: calc(var(--s) * -1 + (var(--s) - var(--d)) / 2);
+  top: calc((var(--s) - var(--d)) / 2);
+}
+
+.fx-led-digit[data-d="0"]::before { box-shadow: var(--x1) var(--y0), var(--x2) var(--y0), var(--x3) var(--y0), var(--x0) var(--y1), var(--x4) var(--y1), var(--x0) var(--y2), var(--x4) var(--y2), var(--x0) var(--y3), var(--x4) var(--y3), var(--x0) var(--y4), var(--x4) var(--y4), var(--x0) var(--y5), var(--x4) var(--y5), var(--x1) var(--y6), var(--x2) var(--y6), var(--x3) var(--y6); }
+.fx-led-digit[data-d="1"]::before { box-shadow: var(--x2) var(--y0), var(--x1) var(--y1), var(--x2) var(--y1), var(--x2) var(--y2), var(--x2) var(--y3), var(--x2) var(--y4), var(--x2) var(--y5), var(--x1) var(--y6), var(--x2) var(--y6), var(--x3) var(--y6); }
+.fx-led-digit[data-d="2"]::before { box-shadow: var(--x1) var(--y0), var(--x2) var(--y0), var(--x3) var(--y0), var(--x0) var(--y1), var(--x4) var(--y1), var(--x4) var(--y2), var(--x3) var(--y3), var(--x2) var(--y4), var(--x1) var(--y5), var(--x0) var(--y6), var(--x1) var(--y6), var(--x2) var(--y6), var(--x3) var(--y6), var(--x4) var(--y6); }
+.fx-led-digit[data-d="3"]::before { box-shadow: var(--x1) var(--y0), var(--x2) var(--y0), var(--x3) var(--y0), var(--x0) var(--y1), var(--x4) var(--y1), var(--x4) var(--y2), var(--x2) var(--y3), var(--x3) var(--y3), var(--x4) var(--y4), var(--x0) var(--y5), var(--x4) var(--y5), var(--x1) var(--y6), var(--x2) var(--y6), var(--x3) var(--y6); }
+.fx-led-digit[data-d="4"]::before { box-shadow: var(--x3) var(--y0), var(--x2) var(--y1), var(--x3) var(--y1), var(--x1) var(--y2), var(--x3) var(--y2), var(--x0) var(--y3), var(--x3) var(--y3), var(--x0) var(--y4), var(--x1) var(--y4), var(--x2) var(--y4), var(--x3) var(--y4), var(--x4) var(--y4), var(--x3) var(--y5), var(--x3) var(--y6); }
+.fx-led-digit[data-d="5"]::before { box-shadow: var(--x0) var(--y0), var(--x1) var(--y0), var(--x2) var(--y0), var(--x3) var(--y0), var(--x4) var(--y0), var(--x0) var(--y1), var(--x0) var(--y2), var(--x1) var(--y2), var(--x2) var(--y2), var(--x3) var(--y2), var(--x4) var(--y3), var(--x4) var(--y4), var(--x0) var(--y5), var(--x4) var(--y5), var(--x1) var(--y6), var(--x2) var(--y6), var(--x3) var(--y6); }
+.fx-led-digit[data-d="6"]::before { box-shadow: var(--x1) var(--y0), var(--x2) var(--y0), var(--x3) var(--y0), var(--x0) var(--y1), var(--x0) var(--y2), var(--x0) var(--y3), var(--x1) var(--y3), var(--x2) var(--y3), var(--x3) var(--y3), var(--x0) var(--y4), var(--x4) var(--y4), var(--x0) var(--y5), var(--x4) var(--y5), var(--x1) var(--y6), var(--x2) var(--y6), var(--x3) var(--y6); }
+.fx-led-digit[data-d="7"]::before { box-shadow: var(--x0) var(--y0), var(--x1) var(--y0), var(--x2) var(--y0), var(--x3) var(--y0), var(--x4) var(--y0), var(--x4) var(--y1), var(--x3) var(--y2), var(--x2) var(--y3), var(--x2) var(--y4), var(--x1) var(--y5), var(--x1) var(--y6); }
+.fx-led-digit[data-d="8"]::before { box-shadow: var(--x1) var(--y0), var(--x2) var(--y0), var(--x3) var(--y0), var(--x0) var(--y1), var(--x4) var(--y1), var(--x0) var(--y2), var(--x4) var(--y2), var(--x1) var(--y3), var(--x2) var(--y3), var(--x3) var(--y3), var(--x0) var(--y4), var(--x4) var(--y4), var(--x0) var(--y5), var(--x4) var(--y5), var(--x1) var(--y6), var(--x2) var(--y6), var(--x3) var(--y6); }
+.fx-led-digit[data-d="9"]::before { box-shadow: var(--x1) var(--y0), var(--x2) var(--y0), var(--x3) var(--y0), var(--x0) var(--y1), var(--x4) var(--y1), var(--x0) var(--y2), var(--x4) var(--y2), var(--x1) var(--y3), var(--x2) var(--y3), var(--x3) var(--y3), var(--x4) var(--y3), var(--x4) var(--y4), var(--x4) var(--y5), var(--x1) var(--y6), var(--x2) var(--y6), var(--x3) var(--y6); }
+
+.fx-led-colon::before {
+  box-shadow: var(--x0) var(--y2), var(--x0) var(--y4);
+  animation: fx-led-blink 1.4s steps(2, start) infinite;
+}
+
+@keyframes fx-led-blink {
+  to { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-led-colon::before {
+    animation: none;
+    opacity: 1;
+  }
+}
+</style>
+
+<!-- 08 多色慢流 -->
+<style data-recipe="multi-linear">
+.fx-linear-flow {
+  width: 100%;
+  min-height: 196px;
+  padding: 24px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #f8fafc;
+  /* 3 个邻近深冷色相，放大到 300% 后缓慢漂移 */
+  background: linear-gradient(125deg, #0f172a 0%, #1e3a5f 36%, #134e4a 70%, #1e293b 100%);
+  background-size: 300% 300%;
+  animation: fx-linear-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes fx-linear-drift {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+.fx-linear-flow h4 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.fx-linear-flow p {
+  margin: 0;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-linear-flow {
+    animation: none;
+    background-position: 28% 50%;
+  }
+}
+</style>
+
+<!-- 09 极光 / 网格渐变 + 噪点 -->
+<style data-recipe="aurora">
+.fx-aurora {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  min-height: 204px;
+  padding: 24px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #0b101d;
+  color: #f8fafc;
+}
+
+/* 仅放 3 个色斑，控制大半径 blur 层数，只动 transform */
+.fx-aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+  opacity: 0.56;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.fx-aurora-blob--1 {
+  width: 220px; height: 220px; left: -40px; top: -50px;
+  background: #2563eb;
+  animation: fx-blob-a 16s ease-in-out infinite alternate;
+}
+
+.fx-aurora-blob--2 {
+  width: 210px; height: 210px; right: -30px; top: -20px;
+  background: #0d9488;
+  animation: fx-blob-b 21s ease-in-out infinite alternate;
+}
+
+.fx-aurora-blob--3 {
+  width: 190px; height: 190px; left: 32%; bottom: -60px;
+  background: #6366f1;
+  animation: fx-blob-c 25s ease-in-out infinite alternate;
+}
+
+@keyframes fx-blob-a { to { transform: translate3d(42px, 28px, 0) scale(1.1); } }
+@keyframes fx-blob-b { to { transform: translate3d(-38px, 34px, 0) scale(0.92); } }
+@keyframes fx-blob-c { to { transform: translate3d(28px, -26px, 0) scale(1.08); } }
+
+/* 细微 SVG feTurbulence 噪点：消除深色渐变色带 */
+.fx-aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.fx-aurora-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.fx-aurora-copy h4 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.fx-aurora-copy p {
+  margin: 0;
+  font-size: 13px;
+  color: #dbeafe;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-aurora-blob {
+    animation: none;
+    will-change: auto;
+  }
+}
+</style>
+
+<!-- 10 旋转锥形渐变 -->
+<style data-recipe="conic-ring">
+.fx-conic-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.fx-conic-ring {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #18181f;
+  color: #f4f4f5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 旋转独立伪元素只改 transform，比动画渐变角度更省绘制且全浏览器兼容 */
+.fx-conic-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 5px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 85deg,
+    #38bdf8 260deg,
+    #f8fafc 355deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: fx-conic-turn 9s linear infinite;
+}
+
+@keyframes fx-conic-turn {
+  to { transform: rotate(360deg); }
+}
+
+.fx-conic-val {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.fx-conic-meta strong {
+  display: block;
+  font-size: 15px;
+  color: #f4f4f5;
+  margin-bottom: 4px;
+}
+
+.fx-conic-meta span {
+  display: block;
+  font-size: 13px;
+  color: #c4c4cc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-conic-ring::before {
+    animation: none;
+    transform: rotate(30deg);
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <p class="site-title">yan-ui 技术小样 / 特效做法库</p>
+    <nav class="site-nav" aria-label="做法分类">
+      <a href="#shimmer">一、流光</a>
+      <a href="#dots">二、点阵</a>
+      <a href="#gradients">三、流动渐变</a>
+      <a href="cards.html">卡片与空间折展</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-heading">
+    <h1 id="page-heading">流光、点阵与流动渐变</h1>
+    <p class="principles">
+      特效是页面里“让人记住的一刻”，一页最多放一处，不要多处同时动。动效之前先让排版、留白与信息层级单独成立，特效只做收尾加分。首屏之外慎用持续循环动画，正文与输入区域之上不要叠光效或位移。以下每个做法均附带与实时演示同源的最小代码，并内置 <code>prefers-reduced-motion</code> 静态终态。
+    </p>
+    <p class="hero-note">注：本页演示中的图形均为内联 SVG 或 Canvas 绘制，实际项目请替换为真实素材；默认优先动画 <code>transform</code> 与 <code>opacity</code>。</p>
+  </section>
+
+  <!-- ==================== 第一类：流光 ==================== -->
+  <section class="group-section" id="shimmer" aria-labelledby="cat-shimmer">
+    <div class="group-head">
+      <h2 id="cat-shimmer">一、流光</h2>
+      <p class="group-sub">靠高光扫过或材质反光制造“金属 / 玻璃 / 卡片”触感。</p>
+    </div>
+
+    <!-- 01 扫光 -->
+    <article class="recipe" id="recipe-sweep">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">01</span>
+          <h3>扫光（斜向高光带）</h3>
+        </div>
+        <p class="recipe-fit">适合：首屏主按钮、会员徽章、限量卡片的轻提示。不适合：列表里重复出现的多张卡片或正文阅读区。</p>
+        <p class="recipe-meta"><strong>做法与节奏：</strong>伪元素只动 <code>transform</code>，纯合成层；周期 3.6s（前 36% 扫过，其余静止留白），避免视觉焦虑。<code>prefers-reduced-motion</code> 时隐藏高光带。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage stage--dark">
+          <div class="stage-mount" data-mount="sweep"></div>
+        </div>
+        <div class="code-panel" data-code-panel="sweep">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="sweep">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="sweep">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="sweep"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="sweep">
+<div class="fx-sweep-demo">
+  <div class="fx-sweep fx-sweep-card">
+    <h4>年度通行证</h4>
+    <p>单条斜向高光带周期性扫过，只动 transform。</p>
+  </div>
+  <button type="button" class="fx-sweep fx-sweep-btn">立即启用</button>
+</div>
+</template>
+    </article>
+
+    <!-- 02 流动描边 -->
+    <article class="recipe" id="recipe-border-flow">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">02</span>
+          <h3>流动描边（conic-gradient + @property）</h3>
+        </div>
+        <p class="recipe-fit">适合：定格首屏的单个聚焦卡、推荐套餐或 AI 生成状态卡。不适合：多卡并排网格或大面积容器。</p>
+        <p class="recipe-meta"><strong>退路与性能：</strong>用 <code>padding-box</code> 与 <code>border-box</code> 的 <code>mask-composite: exclude</code> 镂空出 1.5px 边环。不支持 <code>@property</code> 时 <code>--fx-angle</code> 退回 <code>40deg</code> 静态亮角；不支持 <code>mask-composite</code> 时退回细描边。因角度动画每帧触发重绘，一屏仅限一处。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage stage--dark">
+          <div class="stage-mount" data-mount="border-flow"></div>
+        </div>
+        <div class="code-panel" data-code-panel="border-flow">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="border-flow">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="border-flow">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="border-flow"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="border-flow">
+<div class="fx-border-card">
+  <h4>实时推理节点</h4>
+  <p>一段冷白高光沿 1.5px 圆角边环匀速巡航，周期 4.5s。</p>
+</div>
+</template>
+    </article>
+
+    <!-- 03 虹彩文字 -->
+    <article class="recipe" id="recipe-iridescent">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">03</span>
+          <h3>虹彩文字（background-clip: text）</h3>
+        </div>
+        <p class="recipe-fit">适合：首屏 2–6 字的品牌关键词或版本号大标题。不适合：整句副标题、导航栏或长段落文字。</p>
+        <p class="recipe-meta"><strong>做法与节奏：</strong>色相控制在 3 个冷色调邻近色，8s 慢速往返避免廉价彩虹感；实色 <code>#f4f4f5</code> 作为不支持 <code>background-clip: text</code> 时的退路。因 <code>background-position</code> 会重绘文字框，仅用于极短标题。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage stage--dark">
+          <div class="stage-mount" data-mount="iridescent"></div>
+        </div>
+        <div class="code-panel" data-code-panel="iridescent">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="iridescent">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="iridescent">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="iridescent"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="iridescent">
+<div class="fx-iri-wrap">
+  <p class="fx-iri-title">质感先于装饰</p>
+  <p class="fx-iri-sub">3 色相低对比渐变 · 8s 慢速往返</p>
+</div>
+</template>
+    </article>
+
+    <!-- 04 珠光材质 -->
+    <article class="recipe" id="recipe-pearl">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">04</span>
+          <h3>珠光材质（指针响应高光）</h3>
+        </div>
+        <p class="recipe-fit">适合：实体感会员卡、纪念凭证、个人名片。不适合：密集信息卡片列表或纯移动端表单（触屏无悬停反馈）。</p>
+        <p class="recipe-meta"><strong>做法：</strong>JS 只读写指针相对坐标到 CSS 变量 <code>--px/--py</code> 与 <code>--tx/--ty</code>，高光层用 <code>transform: translate3d()</code> 跟随；未移动鼠标时停在预设斜角，弱动态模式下停用追踪。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage">
+          <div class="stage-mount" data-mount="pearl"></div>
+          <p class="stage-caption">在卡片上移动指针可观察高光与珠光色偏变化</p>
+        </div>
+        <div class="code-panel" data-code-panel="pearl">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS + JS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="pearl">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="pearl">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="pearl"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="pearl">
+<div class="fx-pearl" data-pearl>
+  <div class="fx-pearl-glare" aria-hidden="true"></div>
+  <div class="fx-pearl-body">
+    <p class="fx-pearl-kicker">EDITION NO. 042</p>
+    <h4>珠光实体卡</h4>
+    <p>移动指针改变高光落点与冷暖偏色。</p>
+  </div>
+</div>
+</template>
+    </article>
+  </section>
+
+  <!-- ==================== 第二类：点阵 ==================== -->
+  <section class="group-section" id="dots" aria-labelledby="cat-dots">
+    <div class="group-head">
+      <h2 id="cat-dots">二、点阵</h2>
+      <p class="group-sub">秩序感、印刷肌理与仪器数值，零图片依赖。</p>
+    </div>
+
+    <!-- 05 点阵网格底纹 -->
+    <article class="recipe" id="recipe-dot-grid">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">05</span>
+          <h3>点阵网格底纹与局部疏密</h3>
+        </div>
+        <p class="recipe-fit">适合：开发者工具画布底纹、架构图背景、参数展示区。不适合：正文段落正后方（会干扰字形识别）。</p>
+        <p class="recipe-meta"><strong>疏密控制：</strong>底层 18px 稀疏 <code>radial-gradient</code>，上层叠 9px 加密点阵并用径向 <code>mask-image</code> 控制显隐焦点；若要随滚动改变疏密，把 <code>--gy</code> 映射到页面滚动百分比或位移 <code>mask-position</code> 即可。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage stage--tight">
+          <div class="stage-mount" data-mount="dot-grid"></div>
+          <p class="stage-caption">移动指针改变加密点阵焦点（默认停在右上偏中）</p>
+        </div>
+        <div class="code-panel" data-code-panel="dot-grid">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS + JS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="dot-grid">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="dot-grid">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="dot-grid"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="dot-grid">
+<div class="fx-dots" data-dot-grid>
+  <div class="fx-dots-text">
+    <strong>画布坐标系 · 18px / 9px</strong>
+    <span>局部 mask 叠加实现指针或滚动疏密过渡</span>
+  </div>
+</div>
+</template>
+    </article>
+
+    <!-- 06 半调图像 -->
+    <article class="recipe" id="recipe-halftone">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">06</span>
+          <h3>半调图像（Canvas 像素采样）</h3>
+        </div>
+        <p class="recipe-fit">适合：印刷风专题封面、独立出版物插图、品牌复古视觉。不适合：需要看清细节的电商商品图或数据截图。</p>
+        <p class="recipe-meta"><strong>Canvas 与 SVG filter 取舍：</strong>Canvas 采样圆点边缘锐利、间距精确、可导出静态图，但尺寸变化需重绘且外链图要求 CORS；SVG filter（组合 <code>feColorMatrix</code> + <code>feTile</code>）声明式响应式且能作用在视频/DOM，但网点构造繁琐，不同浏览器抗锯齿与性能差异较大。<strong>示例图为内联 SVG，实际项目换成真实素材。</strong></p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage stage--tight">
+          <div class="stage-mount" data-mount="halftone"></div>
+        </div>
+        <div class="code-panel" data-code-panel="halftone">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS + JS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="halftone">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="halftone">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="halftone"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="halftone">
+<div class="fx-ht-pair" data-halftone>
+  <div class="fx-ht-slot">
+    <!-- 示例图为内联 SVG，实际项目换成真实素材 -->
+    <svg class="fx-ht-media" data-ht-src xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="明暗球体示例图（内联 SVG）">
+      <defs>
+        <linearGradient id="ht-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f5f5f4"/>
+          <stop offset="100%" stop-color="#a1a1aa"/>
+        </linearGradient>
+        <radialGradient id="ht-orb" cx="36%" cy="32%" r="64%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="55%" stop-color="#52525b"/>
+          <stop offset="100%" stop-color="#09090b"/>
+        </radialGradient>
+      </defs>
+      <rect width="180" height="180" fill="url(#ht-sky)"/>
+      <circle cx="92" cy="78" r="52" fill="url(#ht-orb)"/>
+      <path d="M0 142 Q55 118 115 138 T180 132 L180 180 L0 180 Z" fill="#18181b"/>
+    </svg>
+    <span>原图（内联 SVG 示例）</span>
+  </div>
+  <div class="fx-ht-slot">
+    <canvas class="fx-ht-media" data-ht-out width="180" height="180" aria-label="Canvas 半调圆点输出"></canvas>
+    <span>Canvas 半调采样（7px）</span>
+  </div>
+</div>
+</template>
+    </article>
+
+    <!-- 07 点阵数字 -->
+    <article class="recipe" id="recipe-dot-digits">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">07</span>
+          <h3>点阵数字（纯 CSS 5×7 矩阵）</h3>
+        </div>
+        <p class="recipe-fit">适合：番茄钟倒计时、计时养成类数值、硬件仪器风仪表盘核心数字。不适合：多列财务报表或超过 8 位的长编号。</p>
+        <p class="recipe-meta"><strong>做法：</strong>零 JS、零外部字体；<code>radial-gradient</code> 画暗底点阵，<code>box-shadow</code> 点亮 0–9 各位像素，切换 <code>data-d</code> 属性即换数字。外层用 <code>aria-label</code> 提供无障碍完整读数，弱动态下冒号停止闪烁。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage">
+          <div class="stage-mount" data-mount="dot-digits"></div>
+          <p class="stage-caption">纯 CSS 实现 0–9 全套字形，修改 data-d 属性即可换数</p>
+        </div>
+        <div class="code-panel" data-code-panel="dot-digits">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="dot-digits">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="dot-digits">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="dot-digits"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="dot-digits">
+<div class="fx-led-board" role="img" aria-label="专注倒计时 07 分 42 秒">
+  <span class="fx-led-digit" data-d="0" aria-hidden="true"></span>
+  <span class="fx-led-digit" data-d="7" aria-hidden="true"></span>
+  <span class="fx-led-colon" aria-hidden="true"></span>
+  <span class="fx-led-digit" data-d="4" aria-hidden="true"></span>
+  <span class="fx-led-digit" data-d="2" aria-hidden="true"></span>
+</div>
+</template>
+    </article>
+  </section>
+
+  <!-- ==================== 第三类：流动渐变 ==================== -->
+  <section class="group-section" id="gradients" aria-labelledby="cat-gradients">
+    <div class="group-head">
+      <h2 id="cat-gradients">三、流动渐变</h2>
+      <p class="group-sub">用克制的色相与慢节奏承托首屏氛围；工具与长阅读页面保持静止。</p>
+    </div>
+
+    <!-- 08 多色慢流 -->
+    <article class="recipe" id="recipe-multi-linear">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">08</span>
+          <h3>多色慢流（放大 linear-gradient 位移）</h3>
+        </div>
+        <p class="recipe-fit">适合：首屏 Hero 底板、发布会专题横幅、空状态情绪承托。不适合：工具与后台管理页、长时间阅读的正文背景。</p>
+        <p class="recipe-meta"><strong>约束参数：</strong>色相控制在 2–3 个邻近色（本例深海蓝 / 蓝灰 / 暗青），跨色轮过多易发灰；时长 14s–20s（本例 16s）慢速往返，切忌低于 4s。大面积全屏使用时，可改把放大伪元素用 <code>transform: translate3d()</code> 平移以减少重绘。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage stage--tight">
+          <div class="stage-mount" data-mount="multi-linear"></div>
+        </div>
+        <div class="code-panel" data-code-panel="multi-linear">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="multi-linear">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="multi-linear">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="multi-linear"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="multi-linear">
+<div class="fx-linear-flow">
+  <h4>版本 4.2 发布说明</h4>
+  <p>3 色相深冷渐变 · 300% 画布 · 16s 慢速往返。</p>
+</div>
+</template>
+    </article>
+
+    <!-- 09 极光 / 网格渐变 -->
+    <article class="recipe" id="recipe-aurora">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">09</span>
+          <h3>极光 / 网格渐变（独立色斑 + 噪点消色带）</h3>
+        </div>
+        <p class="recipe-fit">适合：落地页首屏背景、品牌登录页左侧视觉。不适合：信息密集的后台仪表盘、表格页或长文章阅读页。</p>
+        <p class="recipe-meta"><strong>约束与性能提示：</strong>色相限 2–3 个，3 个色斑周期错开（16s / 21s / 25s）避免机械同步；顶部叠内联 SVG <code>feTurbulence</code> 细噪点消除深色渐变色带。大半径 <code>filter: blur()</code> 消耗 GPU 填充率：色斑严控在 2–3 层内，勿做全屏 <code>position: fixed</code> 随滚动合成，必要时改用软边 <code>radial-gradient</code> 替代 <code>blur()</code>。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage stage--tight">
+          <div class="stage-mount" data-mount="aurora"></div>
+        </div>
+        <div class="code-panel" data-code-panel="aurora">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="aurora">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="aurora">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="aurora"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="aurora">
+<div class="fx-aurora">
+  <span class="fx-aurora-blob fx-aurora-blob--1" aria-hidden="true"></span>
+  <span class="fx-aurora-blob fx-aurora-blob--2" aria-hidden="true"></span>
+  <span class="fx-aurora-blob fx-aurora-blob--3" aria-hidden="true"></span>
+  <div class="fx-aurora-copy">
+    <h4>异步色斑 + SVG 噪点</h4>
+    <p>3 色斑只动 transform，叠加 feTurbulence 消除色带。</p>
+  </div>
+</div>
+</template>
+    </article>
+
+    <!-- 10 旋转锥形渐变 -->
+    <article class="recipe" id="recipe-conic-ring">
+      <div class="recipe-head">
+        <div class="recipe-title-row">
+          <span class="recipe-num">10</span>
+          <h3>旋转锥形渐变（进度环 / 聚焦光）</h3>
+        </div>
+        <p class="recipe-fit">适合：单个核心进度环、AI 生成聚焦态、待机扫描指示。不适合：多张卡片同时旋转、后台密集列表或长文阅读页。</p>
+        <p class="recipe-meta"><strong>约束参数：</strong>色相限 1–2 个并保留透明缺口弧段以形成方向感；聚焦氛围时长 8s–12s（本例 9s），明确加载态 2s–3s 且完成后立即停止。内部伪元素只动 <code>transform: rotate()</code>，纯合成层且不依赖 <code>@property</code>。</p>
+      </div>
+      <div class="recipe-grid">
+        <div class="stage stage--dark">
+          <div class="stage-mount" data-mount="conic-ring"></div>
+        </div>
+        <div class="code-panel" data-code-panel="conic-ring">
+          <div class="code-bar">
+            <span class="code-label">HTML + CSS（同源生成）</span>
+            <div class="code-actions">
+              <button type="button" class="toggle-code-btn" data-toggle="conic-ring">展开全部</button>
+              <button type="button" class="copy-btn" data-copy="conic-ring">复制代码</button>
+            </div>
+          </div>
+          <pre class="code-pre"><code data-code="conic-ring"></code></pre>
+        </div>
+      </div>
+      <template data-recipe="conic-ring">
+<div class="fx-conic-wrap">
+  <div class="fx-conic-ring" role="img" aria-label="同步进度 78%">
+    <span class="fx-conic-val">78%</span>
+  </div>
+  <div class="fx-conic-meta">
+    <strong>索引构建中</strong>
+    <span>单色相弧段 · 9s 匀速旋转</span>
+  </div>
+</div>
+</template>
+    </article>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    yan-ui 技术小样 · 零外部依赖 · 所有演示与代码区均由同源 <code>&lt;template&gt;</code>、<code>&lt;style data-recipe&gt;</code> 与 <code>&lt;script data-recipe&gt;</code> 生成。
+  </div>
+</footer>
+
+<!-- 1) 先把所有 <template data-recipe> 挂载到演示舞台 -->
+<script>
+  document.querySelectorAll("template[data-recipe]").forEach((tpl) => {
+    const id = tpl.dataset.recipe;
+    const mount = document.querySelector(`[data-mount="${id}"]`);
+    if (mount) mount.appendChild(tpl.content.cloneNode(true));
+  });
+</script>
+
+<!-- 2) 仅需要少量 JS 的做法源码（实际运行，与代码区显示文本完全一致） -->
+<script data-recipe="pearl">
+{
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const card = document.querySelector("[data-pearl]");
+  if (card && !reduced) {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--px", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--py", `${(y * 100).toFixed(1)}%`);
+      card.style.setProperty("--tx", `${((x - 0.5) * 80).toFixed(1)}px`);
+      card.style.setProperty("--ty", `${((y - 0.5) * 60).toFixed(1)}px`);
+    });
+    card.addEventListener("pointerleave", () => {
+      card.style.removeProperty("--px");
+      card.style.removeProperty("--py");
+      card.style.removeProperty("--tx");
+      card.style.removeProperty("--ty");
+    });
+  }
+}
+</script>
+
+<script data-recipe="dot-grid">
+{
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const box = document.querySelector("[data-dot-grid]");
+  if (box && !reduced) {
+    box.addEventListener("pointermove", (e) => {
+      const r = box.getBoundingClientRect();
+      box.style.setProperty("--gx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      box.style.setProperty("--gy", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    });
+  }
+}
+</script>
+
+<script data-recipe="halftone">
+{
+  const root = document.querySelector("[data-halftone]");
+  const svg = root?.querySelector("[data-ht-src]");
+  const canvas = root?.querySelector("[data-ht-out]");
+  if (svg && canvas) {
+    const size = 180;
+    const step = 7;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+
+    const img = new Image();
+    img.onload = () => {
+      // 离屏绘制原图并按步长采样亮度
+      const off = document.createElement("canvas");
+      off.width = off.height = size;
+      const octx = off.getContext("2d", { willReadFrequently: true });
+      octx.drawImage(img, 0, 0, size, size);
+      const { data } = octx.getImageData(0, 0, size, size);
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = "#f8f7f4";
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = "#18181b";
+
+      for (let y = step / 2; y < size; y += step) {
+        for (let x = step / 2; x < size; x += step) {
+          const i = (Math.floor(y) * size + Math.floor(x)) * 4;
+          const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+          const r = (1 - lum) * (step * 0.48);
+          if (r > 0.35) {
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.outerHTML);
+  }
+}
+</script>
+
+<!-- 3) 从同源 <template>、<style data-recipe>、<script data-recipe> 生成可复制源码区 -->
+<script>
+  const snippets = new Map();
+
+  document.querySelectorAll("template[data-recipe]").forEach((tpl) => {
+    const id = tpl.dataset.recipe;
+    const styleEl = document.querySelector(`style[data-recipe="${id}"]`);
+    const scriptEl = document.querySelector(`script[data-recipe="${id}"]`);
+    const codeEl = document.querySelector(`code[data-code="${id}"]`);
+    if (!codeEl) return;
+
+    const parts = [];
+    parts.push(tpl.innerHTML.trim());
+    if (styleEl) parts.push(`<style>\n${styleEl.textContent.trim()}\n</style>`);
+    if (scriptEl) parts.push(`<script>\n${scriptEl.textContent.trim()}\n<\/script>`);
+
+    const fullText = parts.join("\n\n");
+    snippets.set(id, fullText);
+    codeEl.textContent = fullText;
+  });
+
+  document.querySelectorAll(".copy-btn[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const text = snippets.get(btn.dataset.copy) || "";
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      const prev = btn.textContent;
+      btn.textContent = "已复制";
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+
+  document.querySelectorAll(".toggle-code-btn[data-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const panel = document.querySelector(`[data-code-panel="${btn.dataset.toggle}"]`);
+      if (!panel) return;
+      const expanded = panel.classList.toggle("is-expanded");
+      btn.textContent = expanded ? "收起代码" : "展开全部";
+    });
+  });
+</script>
+</body>
+</html>
