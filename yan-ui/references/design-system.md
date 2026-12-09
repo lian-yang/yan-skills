@@ -21,7 +21,7 @@
 不先空想一套规范。先按上游流程选定方向、做完一个代表页并通过评审，再从这个页面量出来：
 
 ```bash
-node <skill>/scripts/tokens-audit.mjs <代表页> --markdown --out .oil-ui/<任务名>/audit
+node <扩展>/scripts/tokens-audit.mjs <代表页> --markdown --out .oil-ui/<任务名>/audit
 ```
 
 脚本报出页面实际在用的字体、字号、颜色、圆角和阴影，并给一份草稿。把草稿整理成上面七节：

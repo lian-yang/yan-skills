@@ -42,7 +42,7 @@
 做法：先定三样，写进 `DESIGN.md`——字号阶梯；画布和面块的两三档明度；线用在哪，只给高密度的表格和列表，按 [精修](polish.md) 的“分层的顺序”。每个面板做完各截一张；最后量一遍：
 
 ```bash
-node <skill>/scripts/tokens-audit.mjs <工作台页> --size desktop --out .oil-ui/<任务名>/audit
+node <扩展>/scripts/tokens-audit.mjs <工作台页> --size desktop --out .oil-ui/<任务名>/audit
 node <上游>/scripts/shoot.mjs <工作台页> --size desktop --steps "选中: click tbody tr:nth-child(1); 批量: click .batch" --out .oil-ui/<任务名>/shots
 ```
 

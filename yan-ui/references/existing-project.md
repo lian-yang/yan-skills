@@ -41,7 +41,7 @@
 改之前先量一遍：
 
 ```bash
-node <skill>/scripts/tokens-audit.mjs <页面> --out .oil-ui/<任务名>/audit
+node <扩展>/scripts/tokens-audit.mjs <页面> --out .oil-ui/<任务名>/audit
 ```
 
 只出现一次的字号、颜色、圆角，多半是手写时留下的偶然值，并回已有的档位。

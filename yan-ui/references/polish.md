@@ -54,7 +54,7 @@
 可以先用脚本找线索：
 
 ```bash
-node <skill>/scripts/slop-check.mjs <页面> --size desktop,mobile --out .oil-ui/<任务名>/slop
+node <扩展>/scripts/slop-check.mjs <页面> --size desktop,mobile --out .oil-ui/<任务名>/slop
 ```
 
 它查胶囊眉标和全大写眉标、紫蓝渐变首屏、拿 emoji 当图标、假指标、“居中标题加两个按钮加三栏卡片”的组合、万物皆圆角、渐变文字标题、玻璃拟态滥用、整页同一种入场动画、左侧彩条、按钮上的多层彩色阴影。加框过多、白卡墙、状态胶囊、满屏粗体这些它不查，那是上游工具的事。脚本报的是线索，不是定论：照它给的后续命令，用上游截图工具的 `--mark` 把命中的元素框出来，看截图确认了再改。高等级的线索有两条以上时，先改首屏的骨架，不逐条修补。
@@ -78,7 +78,7 @@ node <skill>/scripts/slop-check.mjs <页面> --size desktop,mobile --out .oil-ui
 量得出来的部分交给脚本：
 
 ```bash
-node <skill>/scripts/tokens-audit.mjs <页面> --out .oil-ui/<任务名>/audit
+node <扩展>/scripts/tokens-audit.mjs <页面> --out .oil-ui/<任务名>/audit
 ```
 
 看字号、颜色、圆角、阴影是不是冒出了计划外的值，行高是不是有过紧或过松的。

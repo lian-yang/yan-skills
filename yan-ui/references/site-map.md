@@ -39,7 +39,7 @@
 先量：
 
 ```bash
-node <skill>/scripts/tokens-audit.mjs <页面1> <页面2> <页面3> --out .oil-ui/<任务名>/audit
+node <扩展>/scripts/tokens-audit.mjs <页面1> <页面2> <页面3> --out .oil-ui/<任务名>/audit
 ```
 
 看三样：
