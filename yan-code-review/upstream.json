@@ -1,0 +1,441 @@
+{
+  "recall": "审已经写完的代码改动时，可以直接用 `yan-code-review`。它把 `oil-code-review` 的流程和 `code-review-skill` 的指南合成了一套；用到这两个技能里的文件时，它自己会按路径读，不用再分别加载。",
+  "uses": [
+    {
+      "name": "oil-code-review",
+      "tested_version": "0.5.2",
+      "files": [
+        "SKILL.md",
+        "scripts/review_helper.py",
+        "references/review-playbook.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "按风险轻重分级，不搞一刀切重审",
+          "note": "入口第 1 步的档位表"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "审查默认只读",
+          "note": "入口开头的评审只读"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "### 1. 采集真实 Git 改动范围",
+          "note": "入口第 1 步的范围采集"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "### 2. 方案符合度",
+          "note": "两条轴里和方案核对有关的三样"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "### 4. 输出分级结论与严进常删沉淀",
+          "note": "入口第 6 步和规则沉淀"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "## 输出与后续衔接",
+          "note": "入口和 oil 系列的衔接表"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "同一条 `Must Fix` 修了两轮仍不过",
+          "note": "入口第 7 步的止损"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "`[高风险目录]`",
+          "note": "入口第 1 步对 oil-dev 开发约定的处理"
+        },
+        {
+          "file": "references/review-playbook.md",
+          "text": "## 1. 五维审查判定细则",
+          "note": "视角清单的正式产物一节"
+        },
+        {
+          "file": "references/review-playbook.md",
+          "text": "## 3. 审查规则沉淀：单源优先、严进常删",
+          "note": "入口的规则沉淀"
+        },
+        {
+          "file": "references/review-playbook.md",
+          "text": "硬写长 `sleep`",
+          "note": "视角清单的坏测试"
+        },
+        {
+          "file": "scripts/review_helper.py",
+          "text": "[已删除]",
+          "note": "入口第 1 步引用的输出标记和参数"
+        },
+        {
+          "file": "scripts/review_helper.py",
+          "text": "[未跟踪新文件]",
+          "note": "入口第 1 步引用的输出标记和参数"
+        },
+        {
+          "file": "scripts/review_helper.py",
+          "text": "[文件膨胀]",
+          "note": "入口第 1 步引用的输出标记和参数"
+        },
+        {
+          "file": "scripts/review_helper.py",
+          "text": "[超出方案允许范围]",
+          "note": "入口第 1 步引用的输出标记和参数"
+        },
+        {
+          "file": "scripts/review_helper.py",
+          "text": "[高风险目录]",
+          "note": "入口第 1 步引用的输出标记和参数"
+        },
+        {
+          "file": "scripts/review_helper.py",
+          "text": "[禁改目录]",
+          "note": "入口第 1 步引用的输出标记和参数"
+        },
+        {
+          "file": "scripts/review_helper.py",
+          "text": "已自动改为审查上面这个已提交范围",
+          "note": "入口第 1 步引用的输出标记和参数"
+        },
+        {
+          "file": "scripts/review_helper.py",
+          "text": "\"--allow\"",
+          "note": "入口第 1 步引用的输出标记和参数"
+        },
+        {
+          "file": "scripts/review_helper.py",
+          "text": "\"--base\"",
+          "note": "入口第 1 步引用的输出标记和参数"
+        },
+        {
+          "file": "scripts/review_helper.py",
+          "text": "\"--workspace\"",
+          "note": "入口第 1 步引用的输出标记和参数"
+        }
+      ]
+    },
+    {
+      "name": "code-review-skill",
+      "files": [
+        "SKILL.md",
+        "scripts/pr-analyzer.py",
+        "assets/review-checklist.md",
+        "assets/pr-review-template.md",
+        "reference/angular.md",
+        "reference/architecture-review-guide.md",
+        "reference/c.md",
+        "reference/code-quality-universal.md",
+        "reference/code-review-best-practices.md",
+        "reference/common-bugs-checklist.md",
+        "reference/cpp.md",
+        "reference/csharp.md",
+        "reference/css-less-sass.md",
+        "reference/dart.md",
+        "reference/django.md",
+        "reference/fastapi.md",
+        "reference/go.md",
+        "reference/java.md",
+        "reference/java8.md",
+        "reference/kotlin.md",
+        "reference/nestjs.md",
+        "reference/performance-review-guide.md",
+        "reference/php.md",
+        "reference/python.md",
+        "reference/qt.md",
+        "reference/react.md",
+        "reference/ruby.md",
+        "reference/rust.md",
+        "reference/security-review-guide.md",
+        "reference/svelte.md",
+        "reference/swift.md",
+        "reference/typescript.md",
+        "reference/vue.md",
+        "reference/zig.md",
+        "reference/cross-cutting/async-concurrency-patterns.md",
+        "reference/cross-cutting/error-handling-principles.md",
+        "reference/cross-cutting/n-plus-one-queries.md",
+        "reference/cross-cutting/sql-injection-prevention.md",
+        "reference/cross-cutting/xss-prevention.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "## Language-Specific Guides",
+          "note": "语言指南索引"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "## Cross-Cutting Guides",
+          "note": "语言指南索引"
+        },
+        {
+          "file": "scripts/pr-analyzer.py",
+          "text": "--diff-file",
+          "note": "入口第 1 步的体量统计"
+        },
+        {
+          "file": "assets/review-checklist.md",
+          "text": "## Severity Labels",
+          "note": "语言指南索引的级别对应表"
+        },
+        {
+          "file": "assets/review-checklist.md",
+          "text": "## Red Flags",
+          "note": "机械扫描里取自危险信号的几条规则"
+        },
+        {
+          "file": "reference/angular.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/architecture-review-guide.md",
+          "text": "## SOLID 原则检查清单",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/c.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/code-quality-universal.md",
+          "text": "## 通用质量审查清单",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/code-review-best-practices.md",
+          "text": "## Anti-Patterns to Avoid",
+          "note": "语言指南索引里对这份指南的说明"
+        },
+        {
+          "file": "reference/common-bugs-checklist.md",
+          "text": "## Universal Issues",
+          "note": "语言指南索引里对这份指南的说明"
+        },
+        {
+          "file": "reference/cpp.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/csharp.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/css-less-sass.md",
+          "text": "## 快速审查清单",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/dart.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/django.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/fastapi.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/go.md",
+          "text": "## 快速审查清单",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/java.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/java8.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/kotlin.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/nestjs.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/performance-review-guide.md",
+          "text": "## 性能审查清单",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/php.md",
+          "text": "## Quick Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/python.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/qt.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/react.md",
+          "text": "## Review Checklists",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/ruby.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/rust.md",
+          "text": "## Rust Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/security-review-guide.md",
+          "text": "## Security Review Severity Levels",
+          "note": "语言指南索引里对这份指南的说明"
+        },
+        {
+          "file": "reference/svelte.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/swift.md",
+          "text": "## Quick Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/typescript.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/vue.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/zig.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/cross-cutting/async-concurrency-patterns.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/cross-cutting/error-handling-principles.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/cross-cutting/n-plus-one-queries.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/cross-cutting/sql-injection-prevention.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        },
+        {
+          "file": "reference/cross-cutting/xss-prevention.md",
+          "text": "## Review Checklist",
+          "note": "语言指南索引里的清单位置"
+        }
+      ]
+    },
+    {
+      "name": "oil-delegate",
+      "optional": true,
+      "tested_version": "0.8.1",
+      "files": [
+        "SKILL.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "### 按角色委托",
+          "note": "入口的独立评审者怎么派"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "DELEGATE run --role review",
+          "note": "入口的独立评审者怎么派"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "`NEEDS_ROLE_CHOICE`（退出码 12）",
+          "note": "入口的独立评审者怎么派"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "`USE_HOST`（退出码 13）",
+          "note": "入口的独立评审者怎么派"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "### 3. 续接原会话",
+          "note": "入口和 oil 系列的衔接表"
+        }
+      ]
+    },
+    {
+      "name": "oil-plan",
+      "optional": true,
+      "tested_version": "0.5.3",
+      "files": [
+        "SKILL.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "### 5. 收尾合并",
+          "note": "入口和 oil 系列的衔接表"
+        }
+      ]
+    },
+    {
+      "name": "oil-bug-fix",
+      "optional": true,
+      "tested_version": "0.1.5",
+      "files": [
+        "SKILL.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "## 止损",
+          "note": "入口第 7 步和衔接表"
+        }
+      ]
+    },
+    {
+      "name": "oil-govern",
+      "optional": true,
+      "tested_version": "0.7.1",
+      "files": [
+        "SKILL.md"
+      ],
+      "anchors": []
+    }
+  ]
+}
