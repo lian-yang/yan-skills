@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // AI 味自查脚本：通过 DOM 与计算样式检测常见通用模板线索，供主 Agent 结合截图复核。
+// 只查上游截图工具 shoot.mjs 的 lint 报不出来的线索；两边重叠的规则（加框分组、白卡墙、状态胶囊等）以上游为准。
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { computeSharedRoot, getUpstreamDir, openPage } from "./browser.mjs";
 
 const HELP = `AI 味自查（slop-check）：检查页面是否带有常见的“AI 通用模板”视觉与结构线索。
 说明：检出的每条结果都是供人工/主 Agent 对照截图核验的线索，不是机械定论。
+分工：加框过多、白卡墙、状态胶囊、满屏粗体、彩底图标壳这类，由上游截图工具 shoot.mjs 的 lint 报，
+      这里不重复，只查 lint 报不出来的：眉标、紫蓝渐变首屏、Emoji 图标、假指标、通用首屏组合、
+      万物皆圆角、渐变文字、玻璃拟态、整页同一种入场动画、左侧彩条、按钮多层彩色阴影。
 
 用法：
   node scripts/slop-check.mjs <页面...> [选项]
@@ -521,14 +525,13 @@ function inspectPageInBrowser() {
     });
   }
 
-  // ---------- 3. 套娃卡片（高） ----------
+  // ---------- 卡片识别（只供统计）。套娃卡片和同屏多块加框由上游截图工具的 lint 报，这里不重复 ----------
   const NON_CARD_TAGS = new Set([
     "HTML", "BODY", "BUTTON", "A", "INPUT", "SELECT", "TEXTAREA",
     "IMG", "SVG", "SPAN", "P", "H1", "H2", "H3", "H4", "H5", "H6",
     "SMALL", "STRONG", "EM", "LABEL", "CODE", "PRE", "TABLE", "TR", "TD", "TH",
   ]);
   const cardEls = [];
-  const cardSet = new Set();
 
   for (const el of allVisible) {
     if (NON_CARD_TAGS.has(el.tagName)) continue;
@@ -538,36 +541,10 @@ function inspectPageInBrowser() {
     if (Math.min(...radii) < 4) continue;
     const s = cs(el);
     const hasShadow = parseShadows(s.boxShadow).some((sh) => sh.color.a >= 0.05);
-    if (hasVisibleBorder(el) || hasShadow || hasDistinctBg(el)) {
-      cardEls.push(el);
-      cardSet.add(el);
-    }
+    if (hasVisibleBorder(el) || hasShadow || hasDistinctBg(el)) cardEls.push(el);
   }
 
-  const nestedCards = [];
-  let maxCardDepth = 0;
-  for (const el of cardEls) {
-    let depth = 1;
-    for (let p = el.parentElement; p; p = p.parentElement) {
-      if (cardSet.has(p)) depth++;
-    }
-    if (depth > maxCardDepth) maxCardDepth = depth;
-    if (depth >= 3) nestedCards.push(el);
-  }
-
-  if (nestedCards.length) {
-    addFinding({
-      id: "nested-cards",
-      name: "套娃卡片",
-      level: "高",
-      count: nestedCards.length,
-      samples: sampleSelectors(nestedCards),
-      evidence: `圆角容器层层嵌套达到 ${maxCardDepth} 层（共 ${nestedCards.length} 处 >=3 层）`,
-      advice: "拆掉内层包裹边框和底色，用留白、字号对比和细分割线分块",
-    });
-  }
-
-  // ---------- 4. Emoji 当图标（高） ----------
+  // ---------- 3. Emoji 当图标（高） ----------
   const EMOJI_RE = /\p{Extended_Pictographic}/u;
   const emojiEls = [];
   const emojiSet = new Set();
@@ -598,7 +575,7 @@ function inspectPageInBrowser() {
     });
   }
 
-  // ---------- 5. 假指标（高） ----------
+  // ---------- 4. 假指标（高） ----------
   const METRIC_RE = /(?:\b\d{1,3}(?:,\d{3})+\+?|\b\d+(?:\.\d+)?[kKmMbB]\+?|\b\d{2,3}(?:\.\d+)?%|\b\d+(?:\.\d+)?[xX×]\b|\b\d{2,}\+|\d+(?:\.\d+)?[万亿]\+?)/g;
   const METRIC_CTX_RE = /(?:用户|客户|企业|团队|信任|信赖|满意|好评|可用|在线|提升|增长|加速|节省|全球|开发者|创作者|活跃|\b(?:users?|customers?|clients?|teams?|companies|trusted|trust|rated|rating|happy|satisfied|satisfaction|uptime|faster|growth|active|developers?|creators?|worldwide|reviews?|stars?)\b)/i;
 
@@ -642,7 +619,7 @@ function inspectPageInBrowser() {
     });
   }
 
-  // ---------- 6. 通用首屏组合 & 紧跟三栏等宽卡片（高 / 单出三卡为低） ----------
+  // ---------- 5. 通用首屏组合 & 紧跟三栏等宽卡片（高 / 单出三卡为低） ----------
   const heroHeadings = allVisible
     .filter((el) => /^H[12]$/.test(el.tagName) && rectOf(el).top < innerHeight && parseFloat(cs(el).fontSize) >= 28)
     .sort((a, b) => parseFloat(cs(b).fontSize) - parseFloat(cs(a).fontSize));
@@ -773,7 +750,7 @@ function inspectPageInBrowser() {
     });
   }
 
-  // ---------- 7. 万物皆圆角（中） ----------
+  // ---------- 6. 万物皆圆角（中） ----------
   const FULL_BLEED_TAGS = new Set(["HEADER", "FOOTER", "NAV", "MAIN", "SECTION", "BODY", "HTML"]);
   const styledBoxes = [];
   const radiusBucketCounts = new Map();
@@ -823,7 +800,7 @@ function inspectPageInBrowser() {
     }
   }
 
-  // ---------- 8. 渐变文字标题（中） ----------
+  // ---------- 7. 渐变文字标题（中） ----------
   const gradHeadings = [];
   for (const el of allVisible) {
     if (!el.matches("h1, h1 *")) continue;
@@ -847,7 +824,7 @@ function inspectPageInBrowser() {
     });
   }
 
-  // ---------- 9. 玻璃拟态滥用（中 / 3-4 个为低） ----------
+  // ---------- 8. 玻璃拟态滥用（中 / 3-4 个为低） ----------
   const glassEls = [];
   for (const el of allVisible) {
     const s = cs(el);
@@ -877,7 +854,7 @@ function inspectPageInBrowser() {
     });
   }
 
-  // ---------- 10. 整页同一种入场（中 / 4-7 个为低） ----------
+  // ---------- 9. 整页同一种入场（中 / 4-7 个为低） ----------
   const fadeUpKeyframes = new Set();
   for (const sheet of document.styleSheets) {
     let rules;
@@ -954,7 +931,7 @@ function inspectPageInBrowser() {
     });
   }
 
-  // ---------- 11. 左侧彩条（中 / 1-2 个为低） ----------
+  // ---------- 10. 左侧彩条（中 / 1-2 个为低） ----------
   const leftBarEls = [];
   for (const el of allVisible) {
     const s = cs(el);
@@ -995,7 +972,7 @@ function inspectPageInBrowser() {
     });
   }
 
-  // ---------- 12. 弱信号：按钮多层彩色阴影（低） ----------
+  // ---------- 11. 弱信号：按钮多层彩色阴影（低） ----------
   const multiColorShadowBtns = [];
   for (const el of allVisible) {
     if (!el.matches('button, a, [role="button"], input[type="button"], input[type="submit"]')) continue;
@@ -1106,7 +1083,7 @@ function buildShootCommand(page, findings, outDir, sizeName = "desktop") {
 }
 
 function printHumanReport(results, outDir) {
-  console.log("提示：以下检出项均为模板化线索而非定论，请结合截图人工确认。\n");
+  console.log("提示：以下检出项均为模板化线索而非定论，请结合截图人工确认。\n加框过多、白卡墙、状态胶囊、满屏粗体这类由上游截图工具 shoot.mjs 的 lint 报，这里不重复。\n");
 
   const byPage = new Map();
   for (const entry of results) {

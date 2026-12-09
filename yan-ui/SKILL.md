@@ -3,8 +3,8 @@ name: yan-ui
 description: "oil-ui 的个人扩展，用到 oil-ui 时一并加载，不单独替代它：生图默认走 Codex imagegen；补上免费版没有的表单与状态做法、后台布局选型、老项目改造、原型落地、DESIGN.md 沉淀、多页一致性、回改、深度打磨、精修自查脚本、卡片与特效小样等。"
 metadata:
   extends: oil-ui
-  upstream-tested: "0.34.11"
-  version: "0.1.0"
+  upstream-tested: "0.35.2"
+  version: "0.2.0"
 ---
 
 # yan-ui
@@ -35,11 +35,12 @@ oil-ui 的个人扩展，不替代它。先完整读取并遵循 `~/.agents/skil
 | 表单、多步流程、会保存的操作、弹窗或抽屉、手机适配 | [好用](references/usability.md) |
 | 自己看完截图、还没派评审；评审说像模板、有塑料感、层级不清 | [精修](references/polish.md) |
 | 轻量走查报告过的障碍修完了；页面有会丢数据或者花钱的操作；三个方向要查有没有撞车 | [深度打磨](references/review-loop.md) 的对应小节 |
+| 上游截图工具的 `lint` 报了加框过多、白卡墙、状态胶囊、满屏粗体，不知道怎么改 | [精修](references/polish.md) 的“先改工具报的”和“分层的顺序” |
 
 ## 追加：轻路径各步
 
 - **第 1 步，六行。** 页面里有表单或者多种状态时，第 6 行按 [好用](references/usability.md) 把状态列全。
-- **第 3 步，截图、看、改。** 截图工具报出来的逐条改掉以后，交付前做一次 AI 味自查，按 [精修](references/polish.md) 做减法：`node <扩展>/scripts/slop-check.mjs <页面> --out .oil-ui/<任务名>/slop`。
+- **第 3 步，截图、看、改。** 上游的 `lint` 现在也报加框过多、白卡墙、状态胶囊、满屏粗体、彩底图标壳这类 AI 味硬伤，报出来的照 [精修](references/polish.md) 的“先改工具报的”改掉。`lint` 过关、亲自看图那一步，加一轮 AI 味自查，查上游工具报不出来的套路，再做减法：`node <扩展>/scripts/slop-check.mjs <页面> --out .oil-ui/<任务名>/slop`。
 - **第 4 步，一轮独立评审。** 分数不到 9 分、用户又要深度打磨时，按 [深度打磨](references/review-loop.md) 继续，最多三轮。页面有会丢数据或者花钱的操作，同一轮加派风险探针。轻量走查报告过的障碍修完以后，派同路径复核。
 - **第 5 步，交付。** 回改的任务附前后对比图；多页交付附跨页一致性的结果。交付说明里写明用到了本扩展的哪些部分。
 
@@ -55,7 +56,7 @@ oil-ui 的个人扩展，不替代它。先完整读取并遵循 `~/.agents/skil
 
 | 文件 | 用途 |
 | --- | --- |
-| `<扩展>/scripts/slop-check.mjs` | AI 味自查：查上游截图工具不报的模板套路，给线索和后续命令 |
+| `<扩展>/scripts/slop-check.mjs` | AI 味自查：查上游截图工具的 `lint` 不报的模板套路（胶囊眉标、紫蓝渐变首屏、假指标、通用首屏组合等），给线索和后续命令 |
 | `<扩展>/scripts/tokens-audit.mjs` | 令牌审计：量出页面实际在用的字号、颜色、圆角、阴影；多页对比找漂移；`--markdown` 出 `DESIGN.md` 草稿 |
 | `<扩展>/assets/effects.html` | 流光、点阵、流动渐变的做法库，每个做法带可以复制的代码 |
 | `<扩展>/assets/cards.html` | 七种卡片原型和空间折展容器，带可以复制的代码 |

@@ -921,27 +921,27 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-flow: dense;
-  gap: 14px;
+  gap: 20px 18px;
 }
 
 .sp-grid.has-expanded {
   z-index: 50;
 }
 
+/* 紧凑态不装盒：图就是卡，说明文字落在画布上，同屏多少张都不成一排排盒子 */
 .sp-card {
   view-transition-name: var(--vt);
   border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.07), 0 6px 16px rgba(24, 24, 27, 0.04);
-  overflow: hidden;
   min-width: 0;
 }
 
-/* 桌面端原地跨 2 列 2 行，其他卡片在同一网格里让开 */
+/* 桌面端原地跨 2 列 2 行，其他卡片在同一网格里让开；展开的这一块才是浮起的面板 */
 .sp-card.is-expanded {
   grid-column: span 2;
   grid-row: span 2;
+  background: #ffffff;
   box-shadow: 0 8px 28px rgba(24, 24, 27, 0.14);
+  overflow: hidden;
 }
 
 .sp-trigger {
@@ -956,6 +956,7 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  border-radius: 12px;
 }
 
 .sp-trigger:focus-visible,
@@ -965,15 +966,26 @@
   outline-offset: -2px;
 }
 
+.sp-trigger:focus-visible {
+  outline-offset: 4px;
+}
+
 .sp-thumb {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
+  border-radius: 10px;
   background: #e7e5e4;
 }
 
+@media (hover: hover) {
+  .sp-trigger:hover .sp-thumb {
+    opacity: 0.86;
+  }
+}
+
 .sp-compact-copy {
-  padding: 12px 14px 14px;
+  padding: 10px 2px 0;
 }
 
 .sp-compact-copy strong {
@@ -1082,7 +1094,7 @@
 @media (max-width: 720px) {
   .sp-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 16px 12px;
   }
   .sp-card.is-expanded {
     grid-column: 1 / -1;

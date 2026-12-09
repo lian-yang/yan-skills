@@ -47,7 +47,7 @@ Report per file: absolute path, actual pixels, bytes, alpha yes/no, and the meth
 
 **带参考图**（多屏的星型参考、存量截图、净板重绘、前景遮挡层）：把参考图复制进 `<outdir>`，在 prompt.md 里写出它的绝对路径，并写明 `Use it as an input image`。净板重绘和前景遮挡层用上游的指令原文；要透明就写 `true alpha, not a white/dark square`。
 
-**独立素材**（照片、插画、材质、物件）：按 `~/.agents/skills/imagegen/SKILL.md` 的“提示词怎么写”“验收”“压缩与落盘”走。共享风格块用 hex 写死调色板，加 `No text, no letters, no logos, no watermarks.`，放进页面前用 `Read` 逐张看过，三道验收都做。
+**独立素材**（照片、插画、材质、物件）：画什么、选哪种媒介、背景怎么写，按上游 `<上游>/references/media.md` 的“写提示词”六项来。实景摄影保留真实的环境和光影，不硬写页面的色值当底；只有要融底或者抠图的物件，才写页面色值或者要透明底。写成 image_gen 的提示词、验收和压缩，按 `~/.agents/skills/imagegen/SKILL.md` 的“提示词怎么写”“验收”“压缩与落盘”走。共享风格块用 hex 写死调色板，背景那一项仍按上游；加 `No text, no letters, no logos, no watermarks.`，放进页面前用 `Read` 逐张看过，三道验收都做。
 
 **多屏**：先出第一屏并验收，后面的每一屏各写一份 prompt.md，参考图都指向第一屏。同一目录里顺序跑；要并行就每屏一个目录。
 
@@ -58,12 +58,26 @@ Report per file: absolute path, actual pixels, bytes, alpha yes/no, and the meth
 | `node <skill>/scripts/oiloil-image.mjs pref`、`balance` | 不运行 |
 | `--prompt '…'` | 写进 `<outdir>/prompt.md` |
 | `--size 1536x1024` | prompt.md 里写每张的像素尺寸；模型给不了精确尺寸时生成最近的比例再本地缩放 |
+| `--size 2K`、`--size 4K` | image_gen 没有这几档，给出的也未必是精确像素。主视觉按容器的真实比例选最接近的尺寸（横幅 1536×1024、竖幅 1024×1536）；页面上的显示尺寸大于出图尺寸时，先限制它的显示宽度，确实要更大的再本地放大，并在交付时写明 |
 | `--ref <参考图>` | 参考图复制进 `<outdir>`，在 prompt.md 里写绝对路径并声明作为输入图 |
+| `--background transparent` | prompt.md 里写 `transparent background PNG (true alpha, not a white/dark square)`，并写明不要地面投影。验收见下面的“透明图怎么验” |
 | `--out <文件>` | `-C <outdir>`，prompt.md 第一行写输出目录的绝对路径 |
 | 并发不超过 6 个进程 | 一个 `codex exec` 对应一份 prompt.md、出一套图 |
 | 耗 Oil 积分 | 不耗 Oil 积分，耗 Codex 额度 |
 
 素材记录写“Codex 内置 `image_gen`（具体模型未公开），耗 Codex 额度”，不估算费用；提示词随 `prompt.md` 留在任务工作区。
+
+## 透明图怎么验
+
+看图工具的预览不显示透明通道，全透明区域会显示出残留的杂色，不能据此判断。先合成到两种底上，再看 alpha（需要本机的 ImageMagick 7，命令是 `magick`）：
+
+```bash
+magick <图> -background white -flatten <outdir>/on-white.png
+magick <图> -background '#1c2540' -flatten <outdir>/on-dark.png
+magick <图> -format 'alpha_min=%[fx:minima.a]\n' info:
+```
+
+两张合成图里背景干净、边缘没有白边，`alpha_min` 等于 0，才算真透明。不达标时按 `~/.agents/skills/imagegen/SKILL.md` “压缩与落盘”的抠底命令处理。
 
 ## Codex 不可用时
 
@@ -73,4 +87,6 @@ Report per file: absolute path, actual pixels, bytes, alpha yes/no, and the meth
 
 ## 本机验证记录
 
-2026-12-08，codex-cli 0.171.0，effort low，`workspace-write`：按上游五槽位模板出一张 1536×1024 的后台设计稿，中文小字清晰可读；再以它为参考图做净板重绘，文字和控件全部清除、纸纹保留。两张共 117 秒。透明的前景遮挡层和 GIF 这次没有测，第一次用到时先验一张。
+2026-12-08，codex-cli 0.171.0，effort low，`workspace-write`：按上游五槽位模板出一张 1536×1024 的后台设计稿，中文小字清晰可读；再以它为参考图做净板重绘，文字和控件全部清除、纸纹保留。两张共 117 秒。
+
+2026-12-09，同一环境：按“参数对照”里透明底的写法出一张 1024×1024 的前景草叶抠图，71 秒。Codex 的做法是让 `image_gen` 直接出透明底，再用 ImageMagick 缩放对齐。量出来三分之二的像素完全透明，`alpha_min` 为 0；合成到白色和深色底上边缘都干净。GIF 这次没有测，第一次用到时先验一个。
