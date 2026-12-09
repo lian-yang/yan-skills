@@ -207,6 +207,41 @@ def export_exists(path: Path, name: str) -> bool:
     return bool(direct or listed)
 
 
+def check_uses(ctx: Ctx, uses: list) -> list:
+    """核对依赖的其他技能：装没装、登记的文件和原文在不在、版本变没变。扩展技能和独立技能共用。"""
+    out = []
+    for dep in uses:
+        dep_name = str(dep.get("name", ""))
+        optional = bool(dep.get("optional"))
+        dep_dir = resolve(ctx, dep.get("dir") or "~/.agents/skills/" + dep_name)
+        if not (dep_dir / "SKILL.md").exists():
+            if optional:
+                out.append((OK, f"可选依赖 {dep_name} 没装。入口里写明了没装时怎么做就行"))
+            else:
+                out.append((FAIL, f"用到的前置技能 {dep_name} 不在 {tilt(dep_dir, ctx.home)}（没装，或 dir 写错）"))
+            continue
+        bad = []
+        for rel in dep.get("files", []):
+            if not (dep_dir / rel).exists():
+                bad.append(f"前置技能 {dep_name} 里找不到 {rel}")
+        for a in dep.get("anchors", []):
+            path = dep_dir / str(a.get("file", ""))
+            body = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+            if norm_ws(str(a.get("text", ""))) not in norm_ws(body):
+                bad.append(f"前置技能 {dep_name} 的 {a.get('file')} 里找不到「{str(a.get('text', ''))[:60]}」。{a.get('note') or '引用它的条目要改'}")
+        out += [(FAIL, msg) for msg in bad]
+        tested = str(dep.get("tested_version") or "").strip() or None
+        current = upstream_version(dep_dir)
+        if not bad:
+            kind = "可选依赖 " if optional else "依赖 "
+            out.append((OK, f"{kind}{dep_name}{(' ' + current) if current else ''}：{len(dep.get('files', []))} 个文件、{len(dep.get('anchors', []))} 处原文都在"))
+        if tested and current and current != tested:
+            out.append((WARN, f"前置技能 {dep_name} 的版本变了：登记时是 {tested}，现在是 {current}。对照新版复核引用它的条目，确认后更新 tested_version"))
+        elif tested and not current:
+            out.append((WARN, f"前置技能 {dep_name} 的 SKILL.md 没有声明版本，登记的 tested_version {tested} 没法比对；删掉它，靠文件和原文核对"))
+    return out
+
+
 def check_skill(ctx: Ctx, s: dict) -> list:
     out = []
     if (s["dir"] / "SKILL.md").read_text(encoding="utf-8", errors="replace").strip() == "":
@@ -219,7 +254,11 @@ def check_skill(ctx: Ctx, s: dict) -> list:
         out.append((FAIL, "SKILL.md 缺少 description"))
     if not s["extends"]:
         if s["up"]:
-            out.append((FAIL, "不是扩展技能却带着 upstream.json，删掉它或补上 metadata.extends"))
+            # 独立技能也可以带 upstream.json，但只用来登记它调用的其他技能（uses）；没有上游时 files、anchors 这些无处依附。
+            stray = [k for k in ("files", "anchors", "exports", "copies", "tested_version") if s["up"].get(k)]
+            if not s["up"].get("uses") or stray:
+                out.append((FAIL, "不是扩展技能，upstream.json 里只登记 uses（依赖的其他技能）；要登记 files、anchors，先补上 metadata.extends"))
+            out += check_uses(ctx, s["up"].get("uses", []))
         out += check_links(ctx, s)
         return out
     if not s["up"]:
@@ -271,20 +310,7 @@ def check_skill(ctx: Ctx, s: dict) -> list:
             out.append((WARN, f"副本 {c.get('file')} 的上游原件 {c.get('from')} 已被删除，副本要自己维护"))
         elif file_hash(src) != c.get("upstream_sha256"):
             out.append((WARN, f"上游的 {c.get('from')} 在复制之后改过，复核副本 {c.get('file')} 要不要跟着改"))
-    for dep in up.get("uses", []):
-        dep_name = str(dep.get("name", ""))
-        dep_dir = resolve(ctx, dep.get("dir") or "~/.agents/skills/" + dep_name)
-        if not (dep_dir / "SKILL.md").exists():
-            out.append((FAIL, f"用到的前置技能 {dep_name} 不在 {tilt(dep_dir, ctx.home)}（没装，或 dir 写错）"))
-            continue
-        for rel in dep.get("files", []):
-            if not (dep_dir / rel).exists():
-                out.append((FAIL, f"前置技能 {dep_name} 里找不到 {rel}"))
-        for a in dep.get("anchors", []):
-            path = dep_dir / str(a.get("file", ""))
-            body = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
-            if norm_ws(str(a.get("text", ""))) not in norm_ws(body):
-                out.append((FAIL, f"前置技能 {dep_name} 的 {a.get('file')} 里找不到「{str(a.get('text', ''))[:60]}」"))
+    out += check_uses(ctx, up.get("uses", []))
     out += check_links(ctx, s)
     row = f"| {s['extends']} | {s['name']} |"
     for path in ctx.instructions:
@@ -318,10 +344,15 @@ def build_block(ctx: Ctx, skills: list) -> str:
         lines.append("- 新建、检查、同步这些扩展，用 `yan-skills` 技能。")
     if rows:
         lines += ["", "| 上游技能 | 扩展 |", "| --- | --- |"] + [f"| {a} | {b} |" for a, b in rows]
+    # 独立技能没有上游，占不了上面的对应行；在 upstream.json 里写了 recall 的，原样带一句话进来。
+    notes = [str(s["up"].get("recall") or "").strip() for s in skills if not s["extends"] and s["up"] and s["up"].get("recall")]
+    if notes:
+        lines += ["", "## yan- 独立技能"] + [f"- {text}" for text in notes]
     return "\n".join(lines)
 
 
-def sync(ctx: Ctx, skills: list, force: bool, dry: bool) -> list:
+def sync(ctx: Ctx, skills: list, force: bool, dry: bool, block_skills: list = None) -> list:
+    """链接 skills 里的技能。清单是全局的，按 block_skills（默认同 skills）生成。"""
     log = []
     for s in skills:
         for d in ctx.link_dirs:
@@ -345,7 +376,8 @@ def sync(ctx: Ctx, skills: list, force: bool, dry: bool) -> list:
                 if not dry:
                     os.symlink(want, link)
                 log.append(f"链接 {tilt(link, ctx.home)} → {want}")
-    block = BLOCK_START + "\n" + build_block(ctx, skills) + "\n" + BLOCK_END
+    # 只同步一部分技能时清单也按全部技能生成，否则别的扩展的对应行会被冲掉。
+    block = BLOCK_START + "\n" + build_block(ctx, block_skills if block_skills is not None else skills) + "\n" + BLOCK_END
     for path in ctx.instructions:
         if not path.exists():
             continue
@@ -443,7 +475,8 @@ def cmd_check(ctx: Ctx, args) -> int:
 
 
 def cmd_sync(ctx: Ctx, args) -> int:
-    log = sync(ctx, pick(discover(ctx), args.names), args.force, args.dry_run)
+    all_skills = discover(ctx)
+    log = sync(ctx, pick(all_skills, args.names), args.force, args.dry_run, block_skills=all_skills)
     print(("\n".join(log) if log else "没有要同步的内容。") + ("\n（预演，没有写入）" if args.dry_run else ""))
     return 0
 
@@ -472,7 +505,14 @@ def cmd_list(ctx: Ctx, args) -> int:
             tested = str((s["up"] or {}).get("tested_version") or s["meta"].get("upstream-tested") or "?")
             head = f"{s['name']:<24} 扩展 {s['extends']}（核对时 {tested}，现在 {current}）"
         else:
+            uses = (s["up"] or {}).get("uses") or []
+            required = [u for u in uses if not u.get("optional")]
+            optional = len(uses) - len(required)
             head = f"{s['name']:<24} 独立技能"
+            if required:
+                head += f"（依赖 {len(required)} 个技能{'，另有 ' + str(optional) + ' 个可选' if optional else ''}）"
+            elif optional:
+                head += f"（用到 {optional} 个可选技能）"
         links = "".join("✓" if (d / s["name"]).is_symlink() else "·" for d in ctx.link_dirs)
         print(f"{head}  链接 {links}")
     print("链接两位依次是 ~/.agents/skills、~/.claude/skills")
