@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sample · score</title>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #f1f3f4; }
+  #film { position: relative; width: 100%; height: 100%; overflow: hidden; }
+</style>
+</head>
+<body>
+<!-- The soundtrack of ../video.tsx. This page shows nothing: it holds the score, the scene labels
+     and the effects, and `om sound` turns them into assets/sound.wav.
+     Picture and music share one grid: 120 BPM, a bar is 2 s, 8 bars = 16 s. Each `scene:` label
+     sits where the picture changes; a `!mark:name!` in the score lands on the label of the same
+     name. Keep the labels, the marks and the T table in video.tsx in step when retiming. -->
+<div id="film" data-composition-id="film" data-width="1920" data-height="1080"></div>
+
+<script type="text/vnd.abc" id="om-score">
+% Technical sample · 16 s · 120 BPM · A minor. The motif is E A B C (5-1-2-3).
+% bar 0      hook: kick on every beat, hats, the motif on the pluck
+% bar 1 b3-4 the dive: every part stutters on one sixteenth until the bar line
+% bar 2      turn: the zero lands clean; toms turn the page
+% bars 3-4   rows: half-time (snare on 3 only), the pad enters
+% bar 5      build: snare eighths, a crescendo, a beat of air
+% bar 6      stop: one accented hit on the cut, then nothing
+% bar 7      drop: everything, then the motif as the button
+% Every bar of every voice adds up to eight eighths. `om sound` does not check this: a bar that is
+% one note too long or too short moves everything after it in that voice, and only sounds wrong.
+% scripts/scorecheck.py reads this file the way om does and reports it; run it before `om sound`.
+X:1
+T:yan-motion technical sample
+M:4/4
+L:1/8
+Q:1/4=120
+K:Am
+V:PLK inst=synpluck gain=0.55
+!mark:hook! !mf! E2 A B c2 z2 | d2 c A !stutter(! F2 F2 !stutter)! | !mark:turn! !mp! B2 d2 G d B d |
+!mf! z e z a z e z a | z c z f z c z f |
+!mp! !crescendo(! F/c/f/c/ A/c/f/c/ F/c/f/c/ z2 !crescendo)! |
+[A,ce]2 z6 | !ff! A/e/a/e/ c/e/a/e/ A/e/a/e/ c/e/a/e/ |
+V:SAW inst=supersaw gain=0.5
+z8 | z8 | z8 | !mp! [A,CE]8 | [A,CF]8 | !mf! [G,B,D,]6 z2 | [A,CE]2 z6 | !ff! [A,CE]6 z2 |
+V:BAS inst=synbass gain=0.8
+!mf! A,,A,,A,,A,, A,,A,,A,,A,, | F,,F,,F,,F,, !stutter(! F,,2 F,,2 !stutter)! | !mp! G,,G,,G,,G,, G,,G,,G,,G,, |
+!mf! A,,3 A,,3 A,,2 | F,,3 F,,3 F,,2 | !mp! !crescendo(! G,,G,,G,,G,, G,,G,,z2 !crescendo)! |
+A,,2 z6 | !ff! A,,A,A,,A, A,,A,A,,A, |
+V:DK inst=drums kit=808 gain=0.9
+!mf! C,,2 C,,2 C,,2 C,,2 | C,,2 C,,2 !stutter(! C,,2 C,,2 !stutter)! | !mp! C,,2 C,,2 C,,2 z2 |
+!mf! C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | !mp! !crescendo(! C,,2 C,,2 C,,2 z2 !crescendo)! |
+!mark:stop! [^C,D,,]2 z6 | !mark:drop! !hit! [D,,C,,]2 C,,2 C,,2 C,,2 |
+V:DR inst=drums kit=pop
+!mf! ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, [D,,^F,,]^F,, | ^F,,^F,, [D,,^F,,]^F,, !stutter(! ^F,,^F,, [D,,^F,,]^F,, !stutter)! |
+!mp! ^F,,^F,, [D,,^F,,]^F,, A,,/A,,/ A,,/A,,/ D,,/D,,/D,,/D,,/ |
+!mf! ^F,,^F,, ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, | ^F,,^F,, ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, |
+!mp! !crescendo(! D,,D,, D,,D,, D,,D,, z2 !crescendo)! |
+z8 | !ff! ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, z2 |
+</script>
+
+<script>
+  // Scene labels on the same bars as the picture's cuts; the score's !mark:name! lands on them.
+  OM.music({ bpm: 120 });
+  const B = (n) => OM.beat(n);
+  const tl = gsap.timeline({ paused: true });
+  tl.addLabel('scene:hook', B(0))
+    .addLabel('scene:turn', B(8))
+    .addLabel('scene:rows', B(12))
+    .addLabel('scene:stop', B(24))
+    .addLabel('scene:drop', B(28));
+  tl.to({}, { duration: 16 }); // the film's length: the timeline must be as long as the picture
+
+  // Effects on the frame each element lands, not on the frame it starts moving. `at` is the impact.
+  // The one `impact` is the drop's !hit! above; the opening has the kick and the motif.
+  const s = (name, at, o) => OM.sfx(name, at, o);
+  s('draw', 0, { dur: .5, gain: .4 });                                      // the blue line draws itself
+  [1.5, 2, 2.5, 3].forEach((t, i) => s('tick', t + .1, { gain: .5, pan: i % 2 ? .4 : -.4 })); // four chips
+  s('glitch', 3.5, { gain: .6 });                                           // the dive starts
+  s('whoosh', 6, { gain: .5 });                                             // the page push
+  [6.5, 7.5, 8.5].forEach((t, i) => {                                       // three rows, one every two beats
+    s('slide', t, { dur: .3, gain: .3 });
+    s('ding', t + .2, { note: [1, 3, 5][i], gain: .5 });                    // the chip turns green
+  });
+  s('type', 10.5, { dur: .6, gain: .3 });                                   // the late command line
+  s('riser', 12, { dur: 1, gain: .5 });                                     // into the stop
+  s('reverse', 14, { dur: 1, gain: .6 });                                   // the breath before the drop
+  s('pop', 14.6, { note: 1, gain: .5 });                                    // the call to action lands
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>

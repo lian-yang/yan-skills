@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every check passed · score</title>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #f1f3f4; }
+  #film { position: relative; width: 100%; height: 100%; overflow: hidden; }
+</style>
+</head>
+<body>
+<!-- The soundtrack of ../site-diagnostic-film/video.tsx. Picture and music share one grid:
+     120 BPM, a bar is 2 s, 28 bars = 56 s, and every cut sits on a bar line. -->
+<div id="film" data-composition-id="film" data-width="1920" data-height="1080"></div>
+
+<script type="text/vnd.abc" id="om-score">
+% Every check passed · 56 s · 120 BPM · A minor, lifted to C major at the result
+% The motif is E A B C (5-1-2-3): a leap, two steps, a rest. In C major it becomes G C D E.
+% bars 0–1   hook: kick on every beat, hats, eighth-note bass, the motif on the pluck.
+% bar 1 b3–4 the dive through the zero: every part stutters on one sixteenth until the bar line.
+% bar 2      turn: the zero lands clean; toms turn the page into the findings board.
+% bars 3–7   findings: half-time (snare on 3 only), off-beat plucks, the pad enters at bar 5.
+% bars 8–9   build: sixteenth plucks, snare eighths then sixteenths, a crescendo, a beat of air.
+% bar 10     the stop: one accented hit on the line, then nothing.
+% bars 11–13 drop (!hit!): everything, octave bass, the motif on the lead; G major to approach the lift.
+% bars 14–17 resolve: C major, a warm pad under the motif; the peak at bar 16, the punch-in.
+% bars 18–23 thin: off-beat plucks and hats only, under the typed checks.
+% bars 24–25 mark: the motif once more, G major held under it.
+% bar 26     button: one hit together, then nothing.
+% bar 27     the motif alone, as the logo.
+X:1
+T:Every check passed (diagnostic case film)
+M:4/4
+L:1/8
+Q:1/4=120
+K:Am
+V:PLK inst=synpluck gain=0.55
+!mark:hook! !mf! E2 A B c2 z2 | d2 c A !stutter(! F2 F2 !stutter)! | !mark:turn! B2 d2 G d B d |
+!mf! z e z a z e z a | z c z f z c z f | z e z g z e z g | z d z g z d z g | z e z a z e z a |
+!mp! !crescendo(! F/c/f/c/ A/c/f/c/ F/c/f/c/ A/c/f/c/ | G/d/g/d/ B/d/g/d/ G/d/g/d/ z2 !crescendo)! |
+[A,ce]2 z6 |
+!ff! A/e/a/e/ c/e/a/e/ A/e/a/e/ c/e/a/e/ | F/c/f/c/ A/c/f/c/ F/c/f/c/ A/c/f/c/ | G/d/g/d/ B/d/g/d/ G/d/g/d/ B/d/g/d/ |
+!mp! C/G/c/G/ E/G/c/G/ C/G/c/G/ E/G/c/G/ | G/d/g/d/ B/d/g/d/ G/d/g/d/ B/d/g/d/ | A/e/a/e/ c/e/a/e/ A/e/a/e/ c/e/a/e/ | F/c/f/c/ A/c/f/c/ F/c/f/c/ A/c/f/c/ |
+!mp! z e z g z e z g | z d z g z d z g | z e z a z e z a | z c z f z c z f | z e z g z e z g | z d z g z d z g |
+F/c/f/c/ A/c/f/c/ F/c/f/c/ A/c/f/c/ | G/d/g/d/ B/d/g/d/ G/d/g/d/ z2 |
+[Gce]2 z6 | !mf! G2 c d e2 z2 |
+V:LED inst=sqlead role=melody gain=0.5
+z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 |
+!ff! E2 A B c2 e2 | f2 e c A2 z2 | B2 d e g2 z2 |
+!mark:result! G2 c d e2 z2 | d3 e3 z2 | !mf! !accent! c2 e g a3 g | f3 e c2 z2 |
+z8 | z8 | z8 | z8 | z8 | z8 |
+!mp! A2 c d f2 z2 | d2 B G A2 z2 |
+[Gc]2 z6 | z8 |
+V:SAW inst=supersaw gain=0.5
+z8 | z8 | z8 |
+!mp! [A,CE]8 | [A,CF]8 | !mf! [G,CE]8 | [G,B,D,]8 | [A,CE]8 | !mp! !crescendo(! [A,CF]8 | [G,B,D,]8 !crescendo)! |
+[A,CE]2 z6 |
+!ff! [A,CE]8 | [A,CF]8 | [G,B,D,]8 |
+z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 |
+V:WAR inst=warmpad gain=0.5
+z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 | z8 |
+!mf! [G,CE]8 | [G,B,D,]8 | [A,CE]8 | [A,CF]8 |
+!mp! [G,CE]8 | [G,B,D,]8 | [A,CE]8 | [A,CF]8 | [G,CE]8 | [G,B,D,]8 | [A,CF]8 | [G,B,D,]8 |
+!mf! [G,CE]2 z6 | !p! [G,CE]8 |
+V:BAS inst=synbass gain=0.8
+!mf! A,,A,,A,,A,, A,,A,,A,,A,, | F,,F,,F,,F,, !stutter(! F,,2 F,,2 !stutter)! | G,,G,,G,,G,, G,,G,,G,,G,, |
+!mf! A,,3 A,,3 A,,2 | F,,3 F,,3 F,,2 | C,,3 C,,3 C,,2 | G,,3 G,,3 G,,2 | A,,3 A,,3 A,,2 |
+!mp! !crescendo(! F,,F,,F,,F,, F,,F,,F,,F,, | G,,G,,G,,G,, G,,G,,z2 !crescendo)! | A,,2 z6 |
+!ff! A,,A,A,,A, A,,A,A,,A, | F,,F,F,,F, F,,F,F,,F, | G,,G,G,,G, G,,G,G,,G, |
+!mf! C,,2 C,,2 C,,3 C,, | G,,2 G,,2 G,,3 G,, | A,,2 A,,2 A,,3 A,, | F,,2 F,,2 F,,3 F,, |
+C,,2 C,,2 C,,3 C,, | G,,2 G,,2 G,,3 G,, | A,,2 A,,2 A,,3 A,, | F,,2 F,,2 F,,3 F,, |
+C,,2 C,,2 C,,3 C,, | G,,2 G,,2 G,,3 G,, | F,,2 F,,2 F,,3 F,, | G,,2 G,,2 G,,3 G,, |
+C,,2 z6 | z8 |
+V:DK inst=drums kit=808 gain=0.9
+!mf! C,,2 C,,2 C,,2 C,,2 | C,,2 C,,2 !stutter(! C,,2 C,,2 !stutter)! | C,,2 C,,2 C,,2 z2 |
+!mf! C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, |
+!mp! !crescendo(! C,,2 C,,2 C,,2 C,,2 | C,,2 C,,2 C,,2 z2 !crescendo)! | C,,2 z6 |
+!mark:drop! !hit! !ff! C,,2 C,,2 C,,2 C,,2 | C,,2 C,,2 C,,2 C,,2 | C,,2 C,,2 C,,2 C,,2 |
+!mf! C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, |
+C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, | C,,2 z2 z3 C,, |
+!mark:end! C,,2 z6 | z8 |
+V:DR inst=drums kit=pop
+!mf! ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, [D,,^F,,]^F,, | ^F,,^F,, [D,,^F,,]^F,, !stutter(! ^F,,^F,, [D,,^F,,]^F,, !stutter)! |
+^F,,^F,, [D,,^F,,]^F,, A,,/A,, A,,/A,, D,,/D,,/ |
+!mf! ^F,,^F,, ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, | ^F,,^F,, ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, | ^F,,^F,, ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, |
+^F,,^F,, ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, | ^F,,^F,, ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, |
+!mp! !crescendo(! D,,D,, D,,D,, D,,D,, D,,D,, | D,,/D,,/D,,/D,,/ D,,/D,,/D,,/D,,/ D,,/D,,/D,,/D,,/ z2 !crescendo)! | [^C,D,,]2 z6 |
+!ff! [^C,^F,,]^F,, [D,,^F,,]^F,, ^F,,^F,, [D,,^F,,]^F,, | ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, [D,,^F,,]^A,, | ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, [D,,^F,,]^A,, |
+!mf! ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, [D,,^F,,]^F,, | ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, [D,,^F,,]^F,, | ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, [D,,^F,,]^F,, | ^F,,^F,, [D,,^F,,]^F,, ^F,,^F,, [D,,^F,,]^F,, |
+!mp! ^F,,^F,, ^F,,^F,, ^F,,^F,, ^F,,^F,, | ^F,,^F,, ^F,,^F,, ^F,,^F,, ^F,,^F,, | ^F,,^F,, ^F,,^F,, ^F,,^F,, ^F,,^F,, |
+^F,,^F,, ^F,,^F,, ^F,,^F,, ^F,,^F,, | ^F,,^F,, ^F,,^F,, ^F,,^F,, ^F,,^F,, | ^F,,^F,, ^F,,^F,, ^F,,^F,, ^F,,^F,, |
+!mp! ^F,,^F,, ^F,,^F,, ^F,,^F,, [D,,^F,,]^F,, | ^F,,^F,, ^F,,^F,, ^F,,^F,, [D,,^F,,]^F,, |
+[^C,D,,]2 z6 | z8 |
+</script>
+
+<script>
+  // Scene labels on the same bars as the picture's cuts; the score's !mark:name! lands on them.
+  OM.music({ bpm: 120 });
+  const B = (n) => OM.beat(n);
+  const tl = gsap.timeline({ paused: true });
+  tl.addLabel('scene:hook', B(0))
+    .addLabel('scene:turn', B(8))
+    .addLabel('scene:board', B(12))
+    .addLabel('scene:soft', B(32))
+    .addLabel('scene:stop', B(40))
+    .addLabel('scene:drop', B(44))
+    .addLabel('scene:result', B(56))
+    .addLabel('scene:punch', B(64))
+    .addLabel('scene:loop', B(72))
+    .addLabel('scene:checklist', B(80))
+    .addLabel('scene:offer', B(96))
+    .addLabel('scene:end', B(104));
+  tl.to({}, { duration: 56 }); // the film's length: the timeline must be as long as the picture
+
+  // Effects on the frame each element lands. `at` is the impact.
+  const s = (name, at, o) => OM.sfx(name, at, o);
+  s('impact', 0, { gain: .8 });                                             // the poster
+  s('draw', 0, { dur: .5, gain: .4 });                                      // the flat line draws itself
+  [1.5, 2, 2.5, 3].forEach((t, i) => s('tick', t + .1, { gain: .5, pan: i % 2 ? .4 : -.4 })); // four checks
+  s('glitch', 3.5, { gain: .6 });                                           // the dive
+  s('whoosh', 6, { gain: .5 });                                             // the board arrives
+  s('stamp', 6.6, { gain: .6 });                                            // Couldn't fetch
+  s('stamp', 7.6, { gain: .6, pitch: .94 });                                // Crawled – currently not indexed
+  s('pop', 10.15, { note: 1, gain: .4 });                                   // 8 days
+  s('stamp', 11.6, { gain: .6 });                                           // Soft 404
+  s('draw', 14, { dur: .45, gain: .5 });                                    // the pen circles the request
+  s('hit', 16, { gain: .5 });                                               // cut: the re-enactment
+  s('type', 16, { dur: .5, gain: .5 });
+  s('pop', 16.6, { note: 5, gain: .5 });                                    // 200
+  s('paper', 16.65, { gain: .5 });                                          // the homepage comes back
+  s('stamp', 17, { gain: .8 });                                             // SOFT 404
+  s('pop', 18.1, { note: 3, gain: .45, pan: .4 });                          // two more wrong URLs
+  s('pop', 18.6, { note: 5, gain: .45, pan: .4 });
+  s('riser', 20, { dur: 1.5, gain: .5 });                                   // into the stop
+  s('thud', 20.15, { gain: .6 });                                           // two findings
+  s('reverse', 22, { dur: 1, gain: .6 });                                   // the breath before the drop
+  s('type', 22.1, { dur: .6, gain: .35 });
+  s('ding', 23, { note: 1, gain: .5 });                                     // → Indexed
+  s('ding', 23.5, { note: 3, gain: .5 });                                   // → Success
+  s('type', 24.2, { dur: 1, gain: .4 });
+  s('ding', 25.5, { note: 5, gain: .5 });                                   // → 404
+  s('type', 26, { dur: .6, gain: .3 });
+  s('whoosh', 28, { gain: .5 });                                            // the result arrives
+  s('draw', 29, { dur: .5, gain: .45 });                                    // the pen circles 968
+  s('pop', 29.6, { note: 1, gain: .45 });                                   // three weeks earlier: zero
+  s('pop', 30.6, { note: 3, gain: .45 });                                   // 968 impressions · 31 clicks
+  s('tick', 31.1, { gain: .5 });
+  s('hit', 32, { gain: .6 });                                               // the punch-in
+  s('whoosh', 34, { gain: .4 });                                            // pull out
+  s('whoosh', 36, { gain: .45 });
+  s('stamp', 37.1, { gain: .55 });                                          // 200 · duplicate
+  s('ding', 37.6, { note: 5, gain: .5 });                                   // → 301
+  s('whoosh', 40, { gain: .45 });
+  [40.5, 42, 43.5, 45].forEach((t, i) => {                                  // four checks, typed
+    s('type', t, { dur: .9, gain: .3 });
+    s('pop', t + 1.35, { note: [1, 3, 5, 8][i], gain: .5 });
+  });
+  s('whoosh', 48, { gain: .45 });
+  [49, 49.5, 50].forEach((t, i) => s('pop', t + .12, { note: [1, 3, 5][i], gain: .5 })); // three pillars
+  s('chime', 52.2, { gain: .6 });                                           // the call to action
+
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>

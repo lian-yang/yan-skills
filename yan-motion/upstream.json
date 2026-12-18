@@ -1,0 +1,170 @@
+{
+  "recall": "要做带声音的视频（产品演示、案例短片、发布片、讲解片）时，可以直接用 `yan-motion`。它用 MotionScript 写画面、huashu-motion 的 `om sound` 写配乐，从选题、出处表、截图、方向文档到渲染和审片是一套完整流程，自带审片脚本和总谱检查脚本；用到 huashu-motion、归藏 product video skill、oil-motion-effect 里的文件时，它自己会按路径读，不用再分别加载。归藏的技能是 AGPL-3.0，要把它自带的素材或起步工程放进片子，先看它来源里关于许可的那一节。",
+  "uses": [
+    {
+      "name": "huashu-motion",
+      "dir": "~/.zcode/skills/huashu-motion",
+      "tested_version": "0.1.1",
+      "files": [
+        "SKILL.md",
+        "bin/om",
+        "references/director.md",
+        "references/rhythm.md",
+        "references/sound.md",
+        "references/craft.md",
+        "references/verification.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "Sound is declared, not placed in an editor.",
+          "note": "流程第 7 步：音效落在到位的那一帧，音乐自己写总谱"
+        },
+        {
+          "file": "bin/om",
+          "text": "\"$DIR/../../../cli/om.js\"",
+          "note": "scorecheck.py --engine 靠启动脚本里这一行找引擎的 composer.js；启动脚本的路径变了，--engine 会报找不到解析器"
+        },
+        {
+          "file": "references/director.md",
+          "text": "Every string, number and default you put on screen must point to a real",
+          "note": "原则 2 和出处表与截图的出处"
+        },
+        {
+          "file": "references/craft.md",
+          "text": "缺失就标记缺口，不用假界面补出未发生的操作",
+          "note": "出处表与截图的规矩 1"
+        },
+        {
+          "file": "references/verification.md",
+          "text": "没有出处表，审片人会把官网原句误判成「自拟文案」",
+          "note": "出处表一节的最后一句"
+        },
+        {
+          "file": "references/rhythm.md",
+          "text": "Hook within 3 s.",
+          "note": "craft 的能量一行的出处"
+        },
+        {
+          "file": "references/rhythm.md",
+          "text": "no stretch longer than about two bars without something new",
+          "note": "craft 的每两小节要有新东西"
+        },
+        {
+          "file": "references/rhythm.md",
+          "text": "hold ≥ 1.5 s on the mark",
+          "note": "craft 的阅读时间"
+        },
+        {
+          "file": "references/sound.md",
+          "text": "A stretch that bends more than ~8 % has the wrong number of bars",
+          "note": "引擎笔记里读 om sound 输出的 tempo 一行"
+        },
+        {
+          "file": "references/sound.md",
+          "text": "On the landing frame, not the start of the tween.",
+          "note": "引擎笔记里音效落在到位的那一帧"
+        }
+      ]
+    },
+    {
+      "name": "guizang-product-video-skill",
+      "dir": "~/.zcode/skills/guizang-product-video-skill",
+      "files": [
+        "SKILL.md",
+        "references/direction.md",
+        "references/story-and-copy.md",
+        "references/review.md",
+        "references/case-study.md",
+        "references/audio-and-qa.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "先有方向，再写代码。",
+          "note": "流程第 5 步和 DIRECTION.md 模板"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "首帧就是完整画面。",
+          "note": "原则 4，probe 查第 0 帧"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "授权与真实验收。",
+          "note": "交付时说什么，和审片里的没验证清单"
+        },
+        {
+          "file": "references/direction.md",
+          "text": "因为产品有 X，所以用 Y",
+          "note": "DIRECTION.md 模板的专属手法一节"
+        },
+        {
+          "file": "references/story-and-copy.md",
+          "text": "先估算阅读和演示时间，再贴合音乐节拍",
+          "note": "craft 的阅读时间"
+        },
+        {
+          "file": "references/story-and-copy.md",
+          "text": "每秒约 6–9 个中文字可作粗略预警线",
+          "note": "craft 的阅读时间"
+        },
+        {
+          "file": "references/review.md",
+          "text": "10 fps 条带看每个转场",
+          "note": "审片第 2 步的条带"
+        },
+        {
+          "file": "references/case-study.md",
+          "text": "静帧检查不能替代看节奏；框架 check 通过不能替代成片检查。",
+          "note": "craft 的数字过线不等于片子好"
+        },
+        {
+          "file": "references/audio-and-qa.md",
+          "text": "无法试听要准确标明，不假装已通过听感验收",
+          "note": "审片第 7 步和已知的局限"
+        }
+      ]
+    },
+    {
+      "name": "oil-motion-effect",
+      "tested_version": "0.34.11",
+      "files": [
+        "SKILL.md",
+        "references/feel.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "只修真实缺陷，绝不为迎合任何数字而砍掉精致动画。",
+          "note": "原则 6：不为数字加晃动"
+        },
+        {
+          "file": "references/feel.md",
+          "text": "离场比进场短 30–40% 且用加速曲线",
+          "note": "craft 的曲线一行"
+        },
+        {
+          "file": "references/feel.md",
+          "text": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "note": "引擎笔记和样片里的入场曲线"
+        }
+      ]
+    },
+    {
+      "name": "ego-browser",
+      "optional": true,
+      "tested_version": "2.2.1",
+      "files": [
+        "SKILL.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "ego-browser skill",
+          "note": "出处表与截图：用法由这条命令打印，没装时换别的截图办法"
+        }
+      ]
+    }
+  ]
+}
