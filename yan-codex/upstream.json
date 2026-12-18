@@ -1,0 +1,40 @@
+{
+  "extends": "codex",
+  "upstream_dir": "~/.agents/skills/codex",
+  "tested_version": "",
+  "files": [
+    "SKILL.md"
+  ],
+  "anchors": [
+    {
+      "file": "SKILL.md",
+      "text": "**路由前提**",
+      "note": "改为按本次请求确定委派范围"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "## Core Principle",
+      "note": "不再一律后台执行"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "## Model Selection",
+      "note": "不采用静态模型和推理表"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "Sandbox flags need no permission prompt",
+      "note": "移除长期授权假设"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "Standing authorization exists on this machine",
+      "note": "同一授权假设也出现在反例里"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "resume --last",
+      "note": "恢复须确认目标"
+    }
+  ]
+}
