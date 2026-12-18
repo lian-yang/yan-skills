@@ -254,10 +254,11 @@ def check_skill(ctx: Ctx, s: dict) -> list:
         out.append((FAIL, "SKILL.md 缺少 description"))
     if not s["extends"]:
         if s["up"]:
-            # 独立技能也可以带 upstream.json，但只用来登记它调用的其他技能（uses）；没有上游时 files、anchors 这些无处依附。
+            # 独立技能也可以带 upstream.json，但只用来登记它调用的其他技能（uses）和进全局清单的一句话（recall）；
+            # 没有上游时 files、anchors 这些无处依附。不依赖别的技能的，uses 写空数组，靠 recall 进清单。
             stray = [k for k in ("files", "anchors", "exports", "copies", "tested_version") if s["up"].get(k)]
-            if not s["up"].get("uses") or stray:
-                out.append((FAIL, "不是扩展技能，upstream.json 里只登记 uses（依赖的其他技能）；要登记 files、anchors，先补上 metadata.extends"))
+            if not (s["up"].get("uses") or str(s["up"].get("recall") or "").strip()) or stray:
+                out.append((FAIL, "不是扩展技能，upstream.json 里只登记 uses（依赖的其他技能）和 recall（进全局清单的一句话）；要登记 files、anchors，先补上 metadata.extends"))
             out += check_uses(ctx, s["up"].get("uses", []))
         out += check_links(ctx, s)
         return out
