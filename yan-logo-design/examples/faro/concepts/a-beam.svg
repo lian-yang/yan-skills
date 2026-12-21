@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Faro — concept A, Beam</title>
+  <g id="symbol" fill="#111111">
+    <circle cx="56" cy="175" r="28"/>
+    <path d="M99.57 168.88 A44 44 0 0 0 87.63 144.44 L182.63 52.84 A176 176 0 0 1 230.29 150.53 Z"/>
+  </g>
+</svg>

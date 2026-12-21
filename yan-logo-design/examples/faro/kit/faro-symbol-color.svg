@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Faro symbol</title>
+  <g id="symbol">
+    <path id="ring" fill="#0F7C80" d="M150.78 43 A88 88 0 1 0 190.23 65.77 L164.7 91.3 A51.9 51.9 0 1 1 141.43 77.87 Z"/>
+    <path id="beam" fill="#F2B544" d="M141.43 77.87 L158.02 15.95 A116 116 0 0 1 210.02 45.98 L164.7 91.3 A51.9 51.9 0 0 0 141.43 77.87 Z"/>
+  </g>
+</svg>

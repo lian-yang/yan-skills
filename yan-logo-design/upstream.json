@@ -1,0 +1,290 @@
+{
+  "recall": "要做 logo、品牌标、字标、favicon、App 图标或 IP 吉祥物标时，可以直接用 `yan-logo-design`。它从简报、三个方向的概念确认，到矢量构建、生图、小尺寸量测、图标打包和使用规范是一套完整流程，自带字标转曲、小尺寸量测、图标打包、交付包核对四个脚本；矢量工艺和导出用已装的 logo-design，吉祥物的做法用已装的 ip-as-logo，用到它们和 imagegen 里的文件时按路径读，不用再分别加载。",
+  "uses": [
+    {
+      "name": "logo-design",
+      "dir": "~/.agents/skills/logo-design",
+      "files": [
+        "SKILL.md",
+        "scripts/svg_audit.py",
+        "scripts/render_png.py",
+        "scripts/export_variants.py",
+        "scripts/concept_sheet.py",
+        "scripts/preview_sheet.py",
+        "scripts/presentation_board.py",
+        "scripts/search_library.py",
+        "references/principles.md",
+        "references/discovery-brief.md",
+        "references/mark-types.md",
+        "references/visual-techniques.md",
+        "references/color.md",
+        "references/typography.md",
+        "references/process.md",
+        "references/svg-construction.md",
+        "references/testing-checklist.md",
+        "references/presentation-delivery.md",
+        "references/identity-system.md",
+        "references/redesign.md",
+        "references/critique.md",
+        "references/library-guide.md",
+        "templates/brand-guidelines-template.md",
+        "templates/presentation-spec.example.json",
+        "assets/library"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "**Concept checkpoint — show the logos before building anything else.**",
+          "note": "流程第 2 步的确认点：概念图给用户看了、等回答，再建套件"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "Write **8–12 one-sentence concepts** spread across mark types.",
+          "note": "简报与概念第 6 节：先写一句话概念，再挑三个"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "Canvas `viewBox=\"0 0 256 256\"` for symbols; lockups keep height 256.",
+          "note": "矢量构建第 3 节的画布约定"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "No `<text>` in finished marks — construct letterforms as paths. For exploration you may use `<text>` but flag it.",
+          "note": "裁决第 5 条：探索期可以有活文字，定稿用 wordmark.swift 转曲"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "exact angles (0/15/30/45/60/90°)",
+          "note": "矢量构建第 4 节的干净角度"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "Details smaller than ~1/48 of the mark, hairlines, tight gaps that close at small sizes.",
+          "note": "矢量构建第 4 节的细节下限"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "You can't guarantee trademark clearance; recommend a professional search (trademark databases, reverse image search).",
+          "note": "裁决第 14 条：商标只写已查或未查"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "Library logos are trademarks of their owners — study only.",
+          "note": "来源：库里的标志只学不抄"
+        },
+        {
+          "file": "references/visual-techniques.md",
+          "text": "typically **1–3 % of the height** for curves and more for sharp points",
+          "note": "矢量构建第 4 节的过冲"
+        },
+        {
+          "file": "references/visual-techniques.md",
+          "text": "(roughly 2–5 % of stroke weight)",
+          "note": "矢量构建第 4 节的反白减细"
+        },
+        {
+          "file": "references/visual-techniques.md",
+          "text": "horizontals slightly thinner (often 5–10 %) to look equal",
+          "note": "矢量构建第 4 节的横画与竖画"
+        },
+        {
+          "file": "references/visual-techniques.md",
+          "text": "smallest gap ≥ 1/32 of the mark's width if it must read at favicon sizes.",
+          "note": "矢量构建第 4 节、验收与交付第 2 节的最窄缝"
+        },
+        {
+          "file": "references/testing-checklist.md",
+          "text": "**16 px favicon**: the core idea survives; no mush. If not, design a simplified small-size version",
+          "note": "裁决第 2 条和验收与交付的“16 px 的要求”"
+        },
+        {
+          "file": "scripts/svg_audit.py",
+          "text": "near-miss angles (lines 0.3–3° off a clean angle), tiny details that vanish when small,",
+          "note": "kitcheck.py 带过来的上游规则；验收与交付第 3 节的对照表"
+        },
+        {
+          "file": "scripts/svg_audit.py",
+          "text": "aim for ≥3:1 for logo parts, 4.5:1 for small text.",
+          "note": "矢量构建第 6 节的对比度门槛"
+        },
+        {
+          "file": "scripts/render_png.py",
+          "text": "help=\"force a backend\"",
+          "note": "measure.py 的 --renderer 靠这个脚本的 --backend；渲染后端的顺序变了要看本机环境"
+        },
+        {
+          "file": "scripts/export_variants.py",
+          "text": "base name for outputs (default: master file name)",
+          "note": "裁决第 7 条的命名：--name 给族名，kitcheck.py 按它分族"
+        },
+        {
+          "file": "scripts/export_variants.py",
+          "text": "simplified small-size drawing used for favicon/app-icon/web icons",
+          "note": "验收与交付：16 px 过不了时用 --favicon-source 指简化稿"
+        },
+        {
+          "file": "scripts/export_variants.py",
+          "text": "favicon.ico + PNG icon set + webmanifest + head snippet",
+          "note": "裁决第 12 条：--web-icons 顺带出的文件哪些留、哪些换"
+        },
+        {
+          "file": "scripts/concept_sheet.py",
+          "text": "optional second file per concept (lockup/wordmark)",
+          "note": "简报与概念第 7 节：--lockups 每个概念各一张"
+        },
+        {
+          "file": "scripts/concept_sheet.py",
+          "text": "show everything in greyscale (first-round rule)",
+          "note": "原则 3：第一轮灰度"
+        },
+        {
+          "file": "scripts/preview_sheet.py",
+          "text": "pull shelf references from the library by industry",
+          "note": "验收与交付第 6 节的货架测试"
+        },
+        {
+          "file": "scripts/search_library.py",
+          "text": "Search the bundled reference library of 1,400+ real-world SVG logos.",
+          "note": "简报与概念第 4 节的品类查询"
+        }
+      ]
+    },
+    {
+      "name": "ip-as-logo",
+      "dir": "~/.agents/skills/ip-as-logo",
+      "files": [
+        "SKILL.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "<IP subject> — <product connection> — <defining silhouette>",
+          "note": "吉祥物路线的三个方向各一行"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "explicitly propose generating six independent candidates in one batch",
+          "note": "吉祥物路线：同意后一批六张"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "Build one dominant continuous outer silhouette from roughly `4–7` large basic geometric shapes.",
+          "note": "吉祥物路线的复杂度预算"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "emerging from the lower-left corner, filling about `85–95%` of the canvas",
+          "note": "吉祥物路线的构图；当 App 图标用时要量主体占比"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "exactly two IP base colors plus exactly one background color",
+          "note": "吉祥物路线的三种语义颜色"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "Never tell the image generator that the image is a `logo`, `brand mark`, `app icon`, `icon asset`, or intended for any of those uses.",
+          "note": "裁决第 10 条：吉祥物的提示词只描述画面"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "Request approximately `1536 × 1536`; accept and preserve a native `1254 × 1254` result",
+          "note": "吉祥物路线的画布尺寸"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "Treat generation as a stochastic draw, not a conformance test.",
+          "note": "原则 7 和裁决第 8 条：六张全交，不排名不重抽"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "Never fall back to SVG generation.",
+          "note": "裁决第 9 条：生图不可用时停下，不用 SVG 凑"
+        }
+      ]
+    },
+    {
+      "name": "imagegen",
+      "tested_version": "1.0.0",
+      "files": [
+        "SKILL.md"
+      ],
+      "anchors": [
+        {
+          "file": "SKILL.md",
+          "text": "一份 `prompt.md` 必含六样",
+          "note": "templates/prompt.md 和 App 图标第 5 节的六样"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "No text, no letters, no logos, no watermarks.",
+          "note": "生图提示词里固定的一句"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "透明图务必写 `true alpha, not a white/dark square`",
+          "note": "App 图标第 6 节：要透明底时的写法"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "**先用 `Read` 逐张打开看过**",
+          "note": "原则 4、7：没亲眼看过的图不交"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "不传 `-m`",
+          "note": "App 图标第 6 节：用默认模型，用户点名才换"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "在 subagent 内部用 `run_in_background: true` 跑 `codex exec`",
+          "note": "裁决第 11 条：并行也从主线程后台起"
+        },
+        {
+          "file": "SKILL.md",
+          "text": "-fuzz 8% -transparent '#0F172A'",
+          "note": "App 图标第 8 节：吉祥物图先抠掉纯色底"
+        }
+      ]
+    },
+    {
+      "name": "yan-ui",
+      "dir": "~/skills/yan-ui",
+      "tested_version": "0.4.0",
+      "files": [
+        "references/imagegen.md"
+      ],
+      "anchors": [
+        {
+          "file": "references/imagegen.md",
+          "text": "从主线程后台运行，等完成通知，不轮询，不在子 Agent 里后台跑。",
+          "note": "App 图标第 6 节怎么跑生图"
+        },
+        {
+          "file": "references/imagegen.md",
+          "text": "和退出码出来之前不看图，中间态会误判。",
+          "note": "同上：读 final.md 的时机"
+        },
+        {
+          "file": "references/imagegen.md",
+          "text": "alpha_min` 等于 0，才算真透明",
+          "note": "App 图标第 6 节：透明图的验法"
+        }
+      ]
+    },
+    {
+      "name": "draw-ui",
+      "optional": true,
+      "files": [
+        "references/reference-assets.md"
+      ],
+      "anchors": [
+        {
+          "file": "references/reference-assets.md",
+          "text": "品牌标识优先原始 SVG 或高清文件",
+          "note": "衔接表：把做好的标志放进页面时读它"
+        }
+      ]
+    }
+  ]
+}

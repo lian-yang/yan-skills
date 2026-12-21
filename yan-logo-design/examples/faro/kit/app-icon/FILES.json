@@ -1,0 +1,436 @@
+{
+ "master": "app-symbol.png",
+ "generated": "2026-12-21",
+ "fit": "symbol",
+ "background": "#0F7C80",
+ "unverified": [
+  "Xcode 构建（本机没有 Xcode）",
+  "Gradle 构建与 Android 资源编译",
+  "真机和桌面上的实际显示"
+ ],
+ "files": [
+  {
+   "path": "source/icon-full-1024.png",
+   "role": "各平台整幅图标的来源：底色 #0F7C80，主体居中占 64%",
+   "width": 1024,
+   "height": 1024,
+   "bytes": 97525,
+   "sha256": "986b34157df0532e759666653b321c120f6e0a12dd215da4cc6398fc4f39b53f"
+  },
+  {
+   "path": "source/icon-master.png",
+   "role": "用户给的定稿主稿，原样保留",
+   "bytes": 28379
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-20@2x.png",
+   "role": "iOS iphone 20 pt @ 2x",
+   "width": 40,
+   "height": 40,
+   "bytes": 3894,
+   "sha256": "0e8701e770e04944cb1efe4505343f126d9f6a95ae80cb7a5543bf10ca95996c"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-20@3x.png",
+   "role": "iOS iphone 20 pt @ 3x",
+   "width": 60,
+   "height": 60,
+   "bytes": 6493,
+   "sha256": "a4775a4ff8f974bceb7e5ed8ecc1f67c3a487e451515e9eb81548b236b2d91d8"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-29@2x.png",
+   "role": "iOS iphone 29 pt @ 2x",
+   "width": 58,
+   "height": 58,
+   "bytes": 6169,
+   "sha256": "81066c81bbcfa168d772f2c3ecb2d6d29b0e264983192bb638cf50d0dfa2a407"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-29@3x.png",
+   "role": "iOS iphone 29 pt @ 3x",
+   "width": 87,
+   "height": 87,
+   "bytes": 9805,
+   "sha256": "f51025fd56bc3b81d614dcaae61ca10d3e9968f46d4791490b5012fa8d9e7207"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-40@2x.png",
+   "role": "iOS iphone 40 pt @ 2x",
+   "width": 80,
+   "height": 80,
+   "bytes": 8844,
+   "sha256": "aa4cdc916849fa0af53967129a4f6eb9d86d63d1f2135690799dda8d6d2d8cd1"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-40@3x.png",
+   "role": "iOS iphone 40 pt @ 3x",
+   "width": 120,
+   "height": 120,
+   "bytes": 13646,
+   "sha256": "78075cce28b60c31d5e6f8f26cec2f73e58b958443823de2d49f896f754867a8"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-60@2x.png",
+   "role": "iOS iphone 60 pt @ 2x",
+   "width": 120,
+   "height": 120,
+   "bytes": 13646,
+   "sha256": "78075cce28b60c31d5e6f8f26cec2f73e58b958443823de2d49f896f754867a8"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-60@3x.png",
+   "role": "iOS iphone 60 pt @ 3x",
+   "width": 180,
+   "height": 180,
+   "bytes": 20909,
+   "sha256": "655daca952c005e4f22b55d96c43c6fecf5d4a2c504a87e06caa766c036a3bb4"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-20@1x.png",
+   "role": "iOS ipad 20 pt @ 1x",
+   "width": 20,
+   "height": 20,
+   "bytes": 1638,
+   "sha256": "e9fb1a609ee77a35f127cfbb2f24d8d236b0178c02513a26dca9ca807aacec8c"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-29@1x.png",
+   "role": "iOS ipad 29 pt @ 1x",
+   "width": 29,
+   "height": 29,
+   "bytes": 2514,
+   "sha256": "3d0fdbd4e41f12d1427564c3f93bc11676cad8b8175385f5dc2c6b9cf69ba7ae"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-40@1x.png",
+   "role": "iOS ipad 40 pt @ 1x",
+   "width": 40,
+   "height": 40,
+   "bytes": 3894,
+   "sha256": "0e8701e770e04944cb1efe4505343f126d9f6a95ae80cb7a5543bf10ca95996c"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-76@1x.png",
+   "role": "iOS ipad 76 pt @ 1x",
+   "width": 76,
+   "height": 76,
+   "bytes": 8424,
+   "sha256": "3a6eb2189be13a1991823aa3ddaef3301d5eacb99daa871100c20241dbec19cf"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-76@2x.png",
+   "role": "iOS ipad 76 pt @ 2x",
+   "width": 152,
+   "height": 152,
+   "bytes": 17515,
+   "sha256": "4cca311e353ab4b463a11b05d1d89446a2941d977b2c988971835ee1a8fe2f2c"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-83.5@2x.png",
+   "role": "iOS ipad 83.5 pt @ 2x",
+   "width": 167,
+   "height": 167,
+   "bytes": 19315,
+   "sha256": "207846bdc2cb38dab6473e56cfa41826fe2972c74c86cad5f0d152244ec70c47"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/icon-1024.png",
+   "role": "iOS 1024 App Store 图",
+   "width": 1024,
+   "height": 1024,
+   "bytes": 97525,
+   "sha256": "986b34157df0532e759666653b321c120f6e0a12dd215da4cc6398fc4f39b53f"
+  },
+  {
+   "path": "ios/AppIcon.appiconset/Contents.json",
+   "role": "Xcode 资产目录的清单",
+   "bytes": 2181
+  },
+  {
+   "path": "android/res/mipmap-mdpi/ic_launcher.png",
+   "role": "Android mdpi 启动图标 48 px",
+   "width": 48,
+   "height": 48,
+   "bytes": 4882,
+   "sha256": "93508b3d55a9894fccdbeab2029a07ba36235e6797adcbfe7a2c175a56d441b5"
+  },
+  {
+   "path": "android/res/mipmap-mdpi/ic_launcher_round.png",
+   "role": "Android mdpi 圆形启动图标 48 px",
+   "width": 48,
+   "height": 48,
+   "bytes": 4882,
+   "sha256": "93508b3d55a9894fccdbeab2029a07ba36235e6797adcbfe7a2c175a56d441b5"
+  },
+  {
+   "path": "android/res/mipmap-hdpi/ic_launcher.png",
+   "role": "Android hdpi 启动图标 72 px",
+   "width": 72,
+   "height": 72,
+   "bytes": 7996,
+   "sha256": "87220fff22ee7ea9298583090547682668db6cd08ec65de188a7df7b5aabb62e"
+  },
+  {
+   "path": "android/res/mipmap-hdpi/ic_launcher_round.png",
+   "role": "Android hdpi 圆形启动图标 72 px",
+   "width": 72,
+   "height": 72,
+   "bytes": 7996,
+   "sha256": "87220fff22ee7ea9298583090547682668db6cd08ec65de188a7df7b5aabb62e"
+  },
+  {
+   "path": "android/res/mipmap-xhdpi/ic_launcher.png",
+   "role": "Android xhdpi 启动图标 96 px",
+   "width": 96,
+   "height": 96,
+   "bytes": 10854,
+   "sha256": "ebd8772023bf4a1e83be7d894a121537446e827ec9878cd9e4dae75c86a5d840"
+  },
+  {
+   "path": "android/res/mipmap-xhdpi/ic_launcher_round.png",
+   "role": "Android xhdpi 圆形启动图标 96 px",
+   "width": 96,
+   "height": 96,
+   "bytes": 10854,
+   "sha256": "ebd8772023bf4a1e83be7d894a121537446e827ec9878cd9e4dae75c86a5d840"
+  },
+  {
+   "path": "android/res/mipmap-xxhdpi/ic_launcher.png",
+   "role": "Android xxhdpi 启动图标 144 px",
+   "width": 144,
+   "height": 144,
+   "bytes": 16490,
+   "sha256": "29ce25aeec957775c3759f36bf7e8526e92986e40d0d0711da512fcac1bd9b78"
+  },
+  {
+   "path": "android/res/mipmap-xxhdpi/ic_launcher_round.png",
+   "role": "Android xxhdpi 圆形启动图标 144 px",
+   "width": 144,
+   "height": 144,
+   "bytes": 16490,
+   "sha256": "29ce25aeec957775c3759f36bf7e8526e92986e40d0d0711da512fcac1bd9b78"
+  },
+  {
+   "path": "android/res/mipmap-xxxhdpi/ic_launcher.png",
+   "role": "Android xxxhdpi 启动图标 192 px",
+   "width": 192,
+   "height": 192,
+   "bytes": 22160,
+   "sha256": "c545dc9342e378af27cb39a4cc45e19288dc5dd60d10021398940f417cfbf896"
+  },
+  {
+   "path": "android/res/mipmap-xxxhdpi/ic_launcher_round.png",
+   "role": "Android xxxhdpi 圆形启动图标 192 px",
+   "width": 192,
+   "height": 192,
+   "bytes": 22160,
+   "sha256": "c545dc9342e378af27cb39a4cc45e19288dc5dd60d10021398940f417cfbf896"
+  },
+  {
+   "path": "android/res/mipmap-mdpi/ic_launcher_foreground.png",
+   "role": "Android mdpi 自适应图标前景层 108 px（由主稿推导）",
+   "width": 108,
+   "height": 108,
+   "bytes": 4924,
+   "sha256": "9c02f6b5bf3935e09ccaf35b7229c3f9ce3721c7ea5e9b5f5938cb045e25d3d3"
+  },
+  {
+   "path": "android/res/mipmap-mdpi/ic_launcher_monochrome.png",
+   "role": "Android mdpi 主题图标单色层 108 px",
+   "width": 108,
+   "height": 108,
+   "bytes": 1574,
+   "sha256": "f10d5c5f88fe4c7ab61be0c0110b488f7fd5fb7d9f0b63abbfa231ee269ff6bd"
+  },
+  {
+   "path": "android/res/mipmap-hdpi/ic_launcher_foreground.png",
+   "role": "Android hdpi 自适应图标前景层 162 px（由主稿推导）",
+   "width": 162,
+   "height": 162,
+   "bytes": 7668,
+   "sha256": "e51dea5486c7a6b2d4859ddf764f65d10949cdcfca9c00ced15d3f60136db14e"
+  },
+  {
+   "path": "android/res/mipmap-hdpi/ic_launcher_monochrome.png",
+   "role": "Android hdpi 主题图标单色层 162 px",
+   "width": 162,
+   "height": 162,
+   "bytes": 2480,
+   "sha256": "3fab753406c2891355df23535354e4dfedb02908ea29d2a5ce9699b151e48931"
+  },
+  {
+   "path": "android/res/mipmap-xhdpi/ic_launcher_foreground.png",
+   "role": "Android xhdpi 自适应图标前景层 216 px（由主稿推导）",
+   "width": 216,
+   "height": 216,
+   "bytes": 10441,
+   "sha256": "d2f2c6a4b56e97c94f0cd68eeb82d99079e751dff6a5e6d110e28609dec1e5af"
+  },
+  {
+   "path": "android/res/mipmap-xhdpi/ic_launcher_monochrome.png",
+   "role": "Android xhdpi 主题图标单色层 216 px",
+   "width": 216,
+   "height": 216,
+   "bytes": 3335,
+   "sha256": "b7f07440e33f223bd676aed6f36f658a3d17d620cc37a25dc54ce452b68391e8"
+  },
+  {
+   "path": "android/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+   "role": "Android xxhdpi 自适应图标前景层 324 px（由主稿推导）",
+   "width": 324,
+   "height": 324,
+   "bytes": 16810,
+   "sha256": "767aac322186541772703d2ff62924a19b0220ee3fc3caf7b8eb510de20c53b5"
+  },
+  {
+   "path": "android/res/mipmap-xxhdpi/ic_launcher_monochrome.png",
+   "role": "Android xxhdpi 主题图标单色层 324 px",
+   "width": 324,
+   "height": 324,
+   "bytes": 5417,
+   "sha256": "72f44fae9fd29ccf52b78e6a6d66767dcba5108f6948b165facbb137c499b646"
+  },
+  {
+   "path": "android/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+   "role": "Android xxxhdpi 自适应图标前景层 432 px（由主稿推导）",
+   "width": 432,
+   "height": 432,
+   "bytes": 23335,
+   "sha256": "282e7dc0b5f69b6444d5bea3f9c037cd64414015aa73b6659d54f65cc73fdd8e"
+  },
+  {
+   "path": "android/res/mipmap-xxxhdpi/ic_launcher_monochrome.png",
+   "role": "Android xxxhdpi 主题图标单色层 432 px",
+   "width": 432,
+   "height": 432,
+   "bytes": 7743,
+   "sha256": "2a6c2760815e59ab1b809baa403e70b89c171347990c91c390817f8a045c03c6"
+  },
+  {
+   "path": "android/res/values/colors.xml",
+   "role": "自适应图标背景色的颜色资源",
+   "bytes": 121
+  },
+  {
+   "path": "android/res/mipmap-anydpi-v26/ic_launcher.xml",
+   "role": "Android 8.0+ 自适应图标的图层引用",
+   "bytes": 346
+  },
+  {
+   "path": "android/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+   "role": "Android 8.0+ 自适应图标（圆形）的图层引用",
+   "bytes": 346
+  },
+  {
+   "path": "android/store/play-store-512.png",
+   "role": "Google Play 商店图 512 px",
+   "width": 512,
+   "height": 512,
+   "bytes": 64518,
+   "sha256": "2941a6f11f9b0219df8f52f48f9577e1a12aad6f747d8bb0d938550b2b7303d3"
+  },
+  {
+   "path": "web/favicon-16.png",
+   "role": "网页 favicon 16 px",
+   "width": 16,
+   "height": 16,
+   "bytes": 1378,
+   "sha256": "c107876d0c5346beaf8d38ce65711ab912c3102427f072e766b966432c24981d"
+  },
+  {
+   "path": "web/favicon-32.png",
+   "role": "网页 favicon 32 px",
+   "width": 32,
+   "height": 32,
+   "bytes": 3157,
+   "sha256": "3bbb1564b1b0c29073221b455bf91cbfeefac6f5d126e6c7e958a2840b36cfac"
+  },
+  {
+   "path": "web/favicon-48.png",
+   "role": "网页 favicon 48 px",
+   "width": 48,
+   "height": 48,
+   "bytes": 5301,
+   "sha256": "74d5f76c5da5bbd426e517abed1f4e43a2c6e79568060f3ac7c45a52d34bf109"
+  },
+  {
+   "path": "web/apple-touch-icon.png",
+   "role": "iOS 加到主屏幕用的 180 px 图标",
+   "width": 180,
+   "height": 180,
+   "bytes": 20909,
+   "sha256": "655daca952c005e4f22b55d96c43c6fecf5d4a2c504a87e06caa766c036a3bb4"
+  },
+  {
+   "path": "web/icon-192.png",
+   "role": "PWA 图标 192 px",
+   "width": 192,
+   "height": 192,
+   "bytes": 22160,
+   "sha256": "c545dc9342e378af27cb39a4cc45e19288dc5dd60d10021398940f417cfbf896"
+  },
+  {
+   "path": "web/icon-512.png",
+   "role": "PWA 图标 512 px",
+   "width": 512,
+   "height": 512,
+   "bytes": 64518,
+   "sha256": "2941a6f11f9b0219df8f52f48f9577e1a12aad6f747d8bb0d938550b2b7303d3"
+  },
+  {
+   "path": "web/favicon.ico",
+   "role": "网页 favicon，内含 16/32/48",
+   "bytes": 15086,
+   "width": 48,
+   "height": 48
+  },
+  {
+   "path": "web/site.webmanifest",
+   "role": "PWA 清单",
+   "bytes": 319
+  },
+  {
+   "path": "web/head.html",
+   "role": "放进 <head> 的引用",
+   "bytes": 318
+  },
+  {
+   "path": "previews/mask-circle-192.png",
+   "role": "遮罩预览：circle，192 px",
+   "width": 192,
+   "height": 192,
+   "bytes": 25176,
+   "sha256": "0fe76c7c052e3dad33bad9483f7e6c8f7dafaba6902108e8ea78147f356fc6b2"
+  },
+  {
+   "path": "previews/mask-rounded-12-192.png",
+   "role": "遮罩预览：rounded-12，192 px",
+   "width": 192,
+   "height": 192,
+   "bytes": 24610,
+   "sha256": "cb8ce130e9e7b24b904d9d5059b63e52b2bc41227ee957d4d1939f3d461c0473"
+  },
+  {
+   "path": "previews/mask-rounded-22-192.png",
+   "role": "遮罩预览：rounded-22，192 px",
+   "width": 192,
+   "height": 192,
+   "bytes": 24778,
+   "sha256": "99329ed42c22a24698ac4c1d1562f627e4dac91c6fcec2c85b43d6ac02818280"
+  },
+  {
+   "path": "previews/mask-rounded-36-192.png",
+   "role": "遮罩预览：rounded-36，192 px",
+   "width": 192,
+   "height": 192,
+   "bytes": 25020,
+   "sha256": "17b6e67848aa5a5e0132ed6ed3dec62192f1ead8ff9b6a9ba7927c036a533296"
+  },
+  {
+   "path": "previews/masks.png",
+   "role": "四种遮罩 × 三种尺寸的预览拼图",
+   "bytes": 82575
+  }
+ ]
+}

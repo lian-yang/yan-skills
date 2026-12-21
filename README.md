@@ -9,6 +9,7 @@
 | `yan-humanize` | 独立技能。稿子写完去 AI 味：把 `write`、`oil-tone`、`lieflat-less-ai-tone` 三个已装技能的检测和规则合成一套流程，另带补查脚本 `scan.py` 和改前改后核对脚本 `diffcheck.py`。`lieflat-less-ai-tone` 只许非商业使用，登记成了可选依赖 |
 | `yan-motion` | 独立技能。做带声音的视频：MotionScript 写画面，huashu-motion 的 `om sound` 写配乐，从选题、出处表、截图、方向文档到渲染和审片是一套完整流程，另带审片脚本 `review.py`、总谱检查脚本 `scorecheck.py` 和一份能渲染的 16 秒技术样片。方法取自 huashu-motion、归藏 product video skill 和 oil-motion-effect，按路径读；`ego-browser` 登记成了可选依赖 |
 | `yan-feishu` | 独立技能。往飞书群发提醒、告警或结果：用群自定义机器人的 webhook 发纯文本和卡片，带签名、超长分段和按时间窗去重，发送结果分已送达、被拒、不知道三种。自带发送脚本 `feishu.py` 和一组用本地假 webhook 的测试，只用 Python 标准库，不依赖别的技能 |
+| `yan-logo-design` | 独立技能。做 logo：矢量品牌标、App 图标资源包、IP 吉祥物标，从简报、三个方向的概念确认，到矢量构建、生图、小尺寸量测、打包和使用规范是一套完整流程，另带字标转曲 `wordmark.swift`、小尺寸量测 `measure.py`、图标打包 `appicons.py`、交付包核对 `kitcheck.py` 和一份能从头重做的样例 `examples/faro`（矢量这一份能重做，另附吉祥物一批六张、生图做 App 图标两轮两份生图记录，那两份重做一遍得不到同样的图）。方法取自 logo-design、app-logo-design、ip-as-logo，按路径读；`logo-design`、`ip-as-logo`、`imagegen`、`yan-ui` 登记成了依赖，`draw-ui` 是可选依赖 |
 | `yan-skills` | 管理这里的技能：新建扩展，上游更新后核对，链接到各宿主，刷新全局指令里的清单 |
 
 ## 约定
