@@ -1,8 +1,8 @@
 ---
 name: yan-code-review
-description: "审查已经写完的代码改动时使用：提交、合并、提 PR 或交付之前，用户要求 review、自审、查隐患、看看这段代码时。流程取自 oil-code-review，语言专项指南取自 code-review-skill，另有报前验证、两条轴评审和机械扫描。不用于审方案，也不用于无行为变化且低风险的纯文案改动。"
+description: "审查已经写完的代码改动时使用：提交、合并、提 PR 或交付之前，用户要求 review、自审、查隐患、核对 PR 评论或排查 CI 失败时。流程取自 oil-code-review，语言专项指南取自 code-review-skill，另有报前验证、两条轴评审和机械扫描。不用于审方案，也不用于无行为变化且低风险的纯文案改动。"
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # yan-code-review
@@ -34,6 +34,8 @@ metadata:
 ## 工作流
 
 ### 1. 定范围、意图、档位
+
+审已有 PR 或核对 CI 时先按 [PR 与 CI 证据](references/pr-ci.md) 确认头提交、检查实际测试的版本和讨论状态。仅排查远端检查时只走该页相关步骤。
 
 **范围**用脚本采集，不凭印象：
 

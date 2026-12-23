@@ -26,6 +26,11 @@
       "file": "references/evaluation.md",
       "text": "## 主观与混合型",
       "note": "匿名换序"
+    },
+    {
+      "file": "references/evaluation.md",
+      "text": "## 触发评估",
+      "note": "相邻技能竞争评测沿用上游门槛"
     }
   ]
 }

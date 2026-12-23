@@ -313,10 +313,6 @@ def check_skill(ctx: Ctx, s: dict) -> list:
             out.append((WARN, f"上游的 {c.get('from')} 在复制之后改过，复核副本 {c.get('file')} 要不要跟着改"))
     out += check_uses(ctx, up.get("uses", []))
     out += check_links(ctx, s)
-    row = f"| {s['extends']} | {s['name']} |"
-    for path in ctx.instructions:
-        if path.exists() and row not in path.read_text(encoding="utf-8", errors="replace"):
-            out.append((WARN, f"{tilt(path, ctx.home)} 的 yan- 扩展清单里没有「{s['extends']} → {s['name']}」，运行 sync"))
     return out
 
 
@@ -334,8 +330,15 @@ def check_links(ctx: Ctx, s: dict) -> list:
     return out
 
 
+def route_line(s: dict) -> str:
+    if s["extends"]:
+        return f"| {s['extends']} | {s['name']} |"
+    recall = str((s["up"] or {}).get("recall") or "").strip()
+    return f"- {recall}" if recall else ""
+
+
 def build_block(ctx: Ctx, skills: list) -> str:
-    rows = sorted((s["extends"], s["name"]) for s in skills if s["extends"])
+    extensions = sorted((s for s in skills if s["extends"]), key=lambda s: (s["extends"], s["name"]))
     lines = [
         "## yan- 扩展技能",
         f"- `{PREFIX}` 开头的技能是本机对上游技能的个人扩展，源码在 `{tilt(ctx.root, ctx.home)}`，不改动上游技能目录。",
@@ -343,12 +346,12 @@ def build_block(ctx: Ctx, skills: list) -> str:
     ]
     if any(s["name"] == "yan-skills" for s in skills):
         lines.append("- 新建、检查、同步这些扩展，用 `yan-skills` 技能。")
-    if rows:
-        lines += ["", "| 上游技能 | 扩展 |", "| --- | --- |"] + [f"| {a} | {b} |" for a, b in rows]
-    # 独立技能没有上游，占不了上面的对应行；在 upstream.json 里写了 recall 的，原样带一句话进来。
-    notes = [str(s["up"].get("recall") or "").strip() for s in skills if not s["extends"] and s["up"] and s["up"].get("recall")]
+    if extensions:
+        lines += ["", "| 上游技能 | 扩展 |", "| --- | --- |"]
+        lines.extend(route_line(s) for s in extensions)
+    notes = [line for s in skills if not s["extends"] and (line := route_line(s))]
     if notes:
-        lines += ["", "## yan- 独立技能"] + [f"- {text}" for text in notes]
+        lines += ["", "## yan- 独立技能"] + notes
     return "\n".join(lines)
 
 
@@ -456,11 +459,37 @@ def record_copy(ctx: Ctx, s: dict, src_rel: str, dst_rel: str) -> int:
     return 0
 
 
+def check_routes(ctx: Ctx, skills: list, full: bool) -> dict:
+    """逐项核对受管区。全量检查还要找已移除技能遗留的条目。"""
+    issues = {s["name"]: [] for s in skills}
+    expected = set(build_block(ctx, skills).splitlines()) if full else set()
+    for path in ctx.instructions:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        body = text.partition(BLOCK_START)[2].partition(BLOCK_END)
+        block = body[0].strip("\n") if body[1] else ""
+        lines = block.splitlines()
+        host = tilt(path, ctx.home)
+        for skill in skills:
+            row = route_line(skill)
+            if not row:
+                continue
+            count = lines.count(row)
+            if count != 1:
+                reason = "缺失或内容过期" if not count else f"重复（{count} 条）"
+                issues[skill["name"]].append((WARN, f"{host} 的路由{reason}，运行 sync"))
+        if full and "yan-skills" in issues and set(lines) - expected:
+            issues["yan-skills"].append((WARN, f"{host} 的管理区有过期或多余内容，运行 sync --dry-run 核对"))
+    return issues
+
+
 def cmd_check(ctx: Ctx, args) -> int:
     skills = pick(discover(ctx), args.names)
+    routes = check_routes(ctx, skills, full=not args.names)
     result, worst = {}, OK
     for s in skills:
-        rows = check_skill(ctx, s)
+        rows = check_skill(ctx, s) + routes[s["name"]]
         result[s["name"]] = [{"level": lv, "message": msg} for lv, msg in rows]
         for lv, _ in rows:
             worst = max(worst, lv, key=lambda x: LEVEL_ORDER[x])

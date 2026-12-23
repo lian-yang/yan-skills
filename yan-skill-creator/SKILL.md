@@ -1,6 +1,6 @@
 ---
 name: yan-skill-creator
-description: "oil-skill-creator 的个人扩展，仅在使用 oil-skill-creator 时一并加载。比较技能版本或裁剪可选规则时，核对实际加载、组间干扰和换序结果。"
+description: "oil-skill-creator 的个人扩展，仅在使用 oil-skill-creator 时一并加载。比较技能版本、相邻技能竞争触发或裁剪规则时核对效果与成本。"
 metadata:
   extends: oil-skill-creator
   upstream-tested: "1.1.2"
@@ -9,6 +9,10 @@ metadata:
 # yan-skill-creator
 
 先完整读取并遵循 `~/.agents/skills/oil-skill-creator/SKILL.md`，再应用以下增量。本文的 `<上游>` 和上游自指路径均指上游目录。未提及的按上游，冲突时以本扩展为准。
+
+## 追加到「触发评估」
+
+相邻技能可能争抢任务、需要检查扩展是否随读，或评分和成本会改变采用决定时，按[多技能竞争评测](references/routing.md)核对相应项。沿用 `<上游>/references/evaluation.md` 的触发评估门槛。
 
 ## 追加到「效果评估」
 

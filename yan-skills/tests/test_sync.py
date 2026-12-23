@@ -59,3 +59,29 @@ class SyncTest(unittest.TestCase):
                     else:
                         continue
                     self.assertEqual(text.count(route), 1, file.parent.name)
+
+    def test_check_detects_recall_drift_only_in_managed_block(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary).resolve()
+            cli = [sys.executable, str(CLI), "--root", str(ROOT), "--home", str(home)]
+            hosts = [home / host / "AGENTS.md" for host in (".codex", ".zcode")]
+            recall = json.loads((ROOT / "yan-verify/upstream.json").read_text(encoding="utf-8"))["recall"]
+            line = f"- {recall}\n"
+            for path in hosts:
+                path.parent.mkdir()
+                path.write_text("", encoding="utf-8")
+            subprocess.check_output([*cli, "sync", "yan-verify"])
+            valid = hosts[0].read_text(encoding="utf-8")
+            # 标记外的同名示例不能掩盖标记内的缺失。
+            hosts[0].write_text(line + valid.replace(line, ""), encoding="utf-8")
+            hosts[1].write_text(valid.replace(line, line * 2), encoding="utf-8")
+            before = [path.read_bytes() for path in hosts]
+            check = [*cli, "check", "yan-verify", "--json"]
+            report = json.loads(subprocess.check_output(check))
+            self.assertEqual(report["status"], "WARN")
+            warnings = [r["message"] for r in report["skills"]["yan-verify"] if r["level"] == "WARN"]
+            self.assertTrue(any(".codex" in msg and "缺失" in msg for msg in warnings))
+            self.assertTrue(any(".zcode" in msg and "重复" in msg for msg in warnings))
+            self.assertEqual(before, [path.read_bytes() for path in hosts])
+            subprocess.check_output([*cli, "sync", "yan-verify"])
+            self.assertEqual(json.loads(subprocess.check_output(check))["status"], "OK")

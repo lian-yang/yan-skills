@@ -5,13 +5,14 @@
 | 技能 | 是什么 |
 | --- | --- |
 | `yan-ui` | [oil-ui](https://github.com/oil-oil/oil-ui) 的个人扩展。生图走 Codex imagegen；补上 Oil UI Pro 才有的那批能力，做法是自己写的，不含 Pro 的付费内容 |
-| `yan-verify` | 独立技能。建立、执行和维护可复跑的项目验收，固定等价迁移的行为基线 |
+| `yan-metrics` | 独立技能。排查经营指标异动与报表差额，附[两期比率分解](yan-metrics/references/rates.md)和可复算样例 |
+| `yan-verify` | 独立技能。建立、执行和维护可复跑的项目验收，固定等价迁移的行为基线，核对交付结论与[专项验收](yan-verify/references/acceptance.md)证据 |
 | `yan-plan` | 扩展 `oil-plan`，补充可观察的验收判据、跨模块状态归属和重构对照 |
 | `yan-bug-fix` | 扩展 `oil-bug-fix`，核对历史决策、失败的共同前提和性能对照 |
 | `yan-govern` | 扩展 `oil-govern`，用真实旧例验证防再犯约束 |
-| `yan-skill-creator` | 扩展 `oil-skill-creator`，比较可选规则的实际效果，排查组间干扰和展示顺序偏差 |
-| `yan-autopilot` | 扩展 `autopilot`，按当前授权与验收条件执行，记录多轮取舍 |
-| `yan-code-review` | 独立技能。审已经写完的代码改动：把 `oil-code-review` 的流程和 `code-review-skill` 的指南合成一套，用到它们和另外几个 `oil-` 技能的文件时按路径读 |
+| `yan-skill-creator` | 扩展 `oil-skill-creator`，比较可选规则的实际效果，检查组间干扰、展示顺序和[相邻技能竞争](yan-skill-creator/references/routing.md) |
+| `yan-autopilot` | 扩展 `autopilot`，按当前授权与验收条件执行，记录多轮取舍与跨轮进度变化 |
+| `yan-code-review` | 独立技能。审已实现的代码和 [PR 与 CI 证据](yan-code-review/references/pr-ci.md)。把 `oil-code-review` 的流程和 `code-review-skill` 的指南合成一套，用到它们和另外几个 `oil-` 技能的文件时按路径读 |
 | `yan-humanize` | 独立技能。稿子写完去 AI 味：把 `write`、`oil-tone`、`lieflat-less-ai-tone` 三个已装技能的检测和规则合成一套流程，另带补查脚本 `scan.py` 和改前改后核对脚本 `diffcheck.py`。`lieflat-less-ai-tone` 只许非商业使用，登记成了可选依赖 |
 | `yan-motion` | 独立技能。做带声音的视频：MotionScript 写画面，huashu-motion 的 `om sound` 写配乐，从选题、出处表、截图、方向文档到渲染和审片是一套完整流程，另带审片脚本 `review.py`、总谱检查脚本 `scorecheck.py` 和一份能渲染的 16 秒技术样片。方法取自 huashu-motion、归藏 product video skill 和 oil-motion-effect，按路径读；`ego-browser` 登记成了可选依赖 |
 | `yan-feishu` | 独立技能。往飞书群发提醒、告警或结果：用群自定义机器人的 webhook 发纯文本和卡片，带签名、超长分段和按时间窗去重，发送结果分已送达、被拒、不知道三种。自带发送脚本 `feishu.py` 和一组用本地假 webhook 的测试，只用 Python 标准库，不依赖别的技能 |
@@ -39,8 +40,12 @@ python3 ~/skills/yan-skills/scripts/yan.py new <上游名> --name yan-<名字>  
 
 写扩展的规则见 [yan-skills/SKILL.md](yan-skills/SKILL.md)。
 
+## 方法来源
+
+本轮个人增量参考 [Anthropic 技能](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills)、[Claude 插件](https://github.com/anthropics/claude-plugins-official/tree/c9308d8f85c0dd11919e9c9620743e5246980241/plugins)、[OpenAI 技能示例](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills)和 [OpenAI 插件示例](https://github.com/openai/plugins/tree/7c2121373f1000ac735b246de91e5301d6f8a565/plugins)的评测、进度、验收与分析方法。脚本为本地实现，无需安装这些仓库。
+
 ## 复跑全局路由验收
 
 在本仓库根目录用 Python 3.9+ 运行 `python3 -B -m unittest discover -s yan-skills/tests -p test_sync.py`。需要本地文件系统支持符号链接。修改技能登记、清单生成或同步逻辑后跑这条即可复核路由。
 
-[验收用例](yan-skills/tests/test_sync.py) 在临时家目录预置两份带旧清单的指令，依次预演、同步、仅重同步一个技能，读回两处链接与两份指令。预演无写入、每条路由只出现一次、局部同步不丢其他路由、标记外内容与权限不变才通过。退出后自动清理。它只覆盖本地同步，依赖是否仍在由 `check` 核对，实际触发需另用新会话验证。
+[验收用例](yan-skills/tests/test_sync.py) 在临时家目录预置两份带旧清单的指令，依次预演、同步、仅重同步一个技能，读回两处链接与两份指令。预演无写入、每条路由只出现一次、局部同步不丢其他路由、标记外内容与权限不变才通过。另在隔离指令中分别删除和重复独立技能提示，核实只读检查能识别，重新同步后恢复。退出后自动清理。它覆盖本地同步和路由检查，依赖是否仍在由 `check` 核对，实际触发需另用新会话验证。
