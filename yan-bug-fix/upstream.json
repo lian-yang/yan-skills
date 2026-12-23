@@ -1,0 +1,41 @@
+{
+  "extends": "oil-bug-fix",
+  "upstream_dir": "~/.agents/skills/oil-bug-fix",
+  "tested_version": "0.1.5",
+  "files": [
+    "SKILL.md",
+    "references/root-cause-methods.md"
+  ],
+  "anchors": [
+    {
+      "file": "SKILL.md",
+      "text": "### 1. 复现",
+      "note": "优先验证已有修复"
+    },
+    {
+      "file": "references/root-cause-methods.md",
+      "text": "## 1. 以前是好的",
+      "note": "区分历史意图和推断"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "修了两轮测试仍然失败",
+      "note": "先检验共同前提"
+    },
+    {
+      "file": "references/root-cause-methods.md",
+      "text": "## 7. 性能缺陷",
+      "note": "补充选版测量"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "非单行极小修复",
+      "note": "单行例外按实际风险判断"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "非单行极小笔误",
+      "note": "单行例外按实际风险判断"
+    }
+  ]
+}

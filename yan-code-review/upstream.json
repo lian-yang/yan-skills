@@ -1,5 +1,5 @@
 {
-  "recall": "审已经写完的代码改动时，可以直接用 `yan-code-review`。它把 `oil-code-review` 的流程和 `code-review-skill` 的指南合成了一套；用到这两个技能里的文件时，它自己会按路径读，不用再分别加载。",
+  "recall": "审已实现的代码默认用 `yan-code-review`。包括 `oil-plan`、`oil-bug-fix` 转交给 `oil-code-review` 的环节，相同范围和版本不重复跑两套流程。方案仍由 `oil-plan` 审，用户指定其他流程时按指定执行。",
   "uses": [
     {
       "name": "oil-code-review",

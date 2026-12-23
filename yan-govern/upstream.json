@@ -1,0 +1,21 @@
+{
+  "extends": "oil-govern",
+  "upstream_dir": "~/.agents/skills/oil-govern",
+  "tested_version": "0.7.1",
+  "files": [
+    "SKILL.md",
+    "references/governance-guide.md"
+  ],
+  "anchors": [
+    {
+      "file": "SKILL.md",
+      "text": "项目硬规则转静态测试",
+      "note": "选约束前比较结构性修复"
+    },
+    {
+      "file": "references/governance-guide.md",
+      "text": "## 4. 把硬规则落地为仓库内静态检查",
+      "note": "用真实旧例校验新约束"
+    }
+  ]
+}

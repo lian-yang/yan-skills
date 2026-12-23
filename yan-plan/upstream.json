@@ -1,0 +1,35 @@
+{
+  "extends": "oil-plan",
+  "upstream_dir": "~/.agents/skills/oil-plan",
+  "tested_version": "0.5.3",
+  "files": [
+    "SKILL.md",
+    "references/plan-rubric.md"
+  ],
+  "anchors": [
+    {
+      "file": "SKILL.md",
+      "text": "### 2. 用平实语言讲清方案",
+      "note": "补充需求和状态归属的判断依据"
+    },
+    {
+      "file": "references/plan-rubric.md",
+      "text": "| **分层验证标准** |",
+      "note": "重构前后沿用同一对照"
+    }
+  ],
+  "uses": [
+    {
+      "name": "yan-verify",
+      "files": [
+        "references/equivalence.md"
+      ]
+    },
+    {
+      "name": "yan-bug-fix",
+      "files": [
+        "references/benchmark.md"
+      ]
+    }
+  ]
+}

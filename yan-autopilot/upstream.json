@@ -1,0 +1,72 @@
+{
+  "extends": "autopilot",
+  "upstream_dir": "~/.agents/skills/autopilot",
+  "tested_version": "",
+  "files": [
+    "SKILL.md",
+    "references/execution-budget.md",
+    "references/model-and-delegation.md"
+  ],
+  "anchors": [
+    {
+      "file": "SKILL.md",
+      "text": "按更宽的块执行",
+      "note": "授权冲突"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "主线程查授权记录",
+      "note": "历史授权"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "等于生产多一个副本",
+      "note": "线上副作用"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "属于可直接推进的资源变更",
+      "note": "新增资源"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "按目标意图改成合理口径继续",
+      "note": "保留验收标准"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "否则交最接近的版本",
+      "note": "区分替代证据"
+    },
+    {
+      "file": "references/execution-budget.md",
+      "text": "任务必要的付费验证可自动执行",
+      "note": "费用权限"
+    },
+    {
+      "file": "references/execution-budget.md",
+      "text": "模型档位按宿主平台的能力映射",
+      "note": "沿用生效配置"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "模型路由以全局",
+      "note": "委派入口"
+    },
+    {
+      "file": "references/model-and-delegation.md",
+      "text": "## 往哪派",
+      "note": "指定平台与模型"
+    },
+    {
+      "file": "references/model-and-delegation.md",
+      "text": "换手重派同一 brief",
+      "note": "重派权限"
+    },
+    {
+      "file": "SKILL.md",
+      "text": "## 执行与恢复",
+      "note": "复用进度记录"
+    }
+  ]
+}

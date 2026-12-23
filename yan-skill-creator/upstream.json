@@ -1,0 +1,31 @@
+{
+  "extends": "oil-skill-creator",
+  "upstream_dir": "~/.agents/skills/oil-skill-creator",
+  "tested_version": "1.1.2",
+  "files": [
+    "SKILL.md",
+    "references/evaluation.md"
+  ],
+  "anchors": [
+    {
+      "file": "SKILL.md",
+      "text": "## 效果评估",
+      "note": "仅在版本对照时生效"
+    },
+    {
+      "file": "references/evaluation.md",
+      "text": "## 运行当前版本和基线",
+      "note": "实际加载与污染"
+    },
+    {
+      "file": "references/evaluation.md",
+      "text": "## 生成对比报告并交给人评审",
+      "note": "保留完整分母"
+    },
+    {
+      "file": "references/evaluation.md",
+      "text": "## 主观与混合型",
+      "note": "匿名换序"
+    }
+  ]
+}
