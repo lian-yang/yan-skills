@@ -5,6 +5,8 @@
 | 技能 | 是什么 |
 | --- | --- |
 | `yan-ui` | [oil-ui](https://github.com/oil-oil/oil-ui) 的个人扩展。生图走 Codex imagegen；补上 Oil UI Pro 才有的那批能力，做法是自己写的，不含 Pro 的付费内容 |
+| `yan-release` | 跨仓库交付，核对远端、制品、运行版本、恢复点和线上验收，使用[交付表](yan-release/templates/release.md) |
+| `yan-growth` | 串联出海、SEO、GSC、收入与投入决定，按[实验记录](yan-growth/templates/experiment.md)跨期复查 |
 | `yan-metrics` | 独立技能。排查经营指标异动与报表差额，附[两期比率分解](yan-metrics/references/rates.md)和可复算样例 |
 | `yan-verify` | 独立技能。建立、执行和维护可复跑的项目验收，固定等价迁移的行为基线，核对交付结论与[专项验收](yan-verify/references/acceptance.md)证据 |
 | `yan-plan` | 扩展 `oil-plan`，补充可观察的验收判据、跨模块状态归属和重构对照 |
@@ -17,7 +19,7 @@
 | `yan-motion` | 独立技能。做带声音的视频：MotionScript 写画面，huashu-motion 的 `om sound` 写配乐，从选题、出处表、截图、方向文档到渲染和审片是一套完整流程，另带审片脚本 `review.py`、总谱检查脚本 `scorecheck.py` 和一份能渲染的 16 秒技术样片。方法取自 huashu-motion、归藏 product video skill 和 oil-motion-effect，按路径读；`ego-browser` 登记成了可选依赖 |
 | `yan-feishu` | 独立技能。往飞书群发提醒、告警或结果：用群自定义机器人的 webhook 发纯文本和卡片，带签名、超长分段和按时间窗去重，发送结果分已送达、被拒、不知道三种。自带发送脚本 `feishu.py` 和一组用本地假 webhook 的测试，只用 Python 标准库，不依赖别的技能 |
 | `yan-logo-design` | 独立技能。做 logo：矢量品牌标、App 图标资源包、IP 吉祥物标，从简报、三个方向的概念确认，到矢量构建、生图、小尺寸量测、打包和使用规范是一套完整流程，另带字标转曲 `wordmark.swift`、小尺寸量测 `measure.py`、图标打包 `appicons.py`、交付包核对 `kitcheck.py` 和一份能从头重做的样例 `examples/faro`（矢量这一份能重做，另附吉祥物一批六张、生图做 App 图标两轮两份生图记录，那两份重做一遍得不到同样的图）。方法取自 logo-design、app-logo-design、ip-as-logo，按路径读；`logo-design`、`ip-as-logo`、`imagegen`、`yan-ui` 登记成了依赖，`draw-ui` 是可选依赖 |
-| `yan-skills` | 管理这里的技能：新建扩展，上游更新后核对，链接到各宿主，刷新全局指令里的清单 |
+| `yan-skills` | 管理这里的技能：新建扩展，上游更新后核对，链接到各宿主，刷新全局指令里的清单，汇总[技能健康统计](yan-skills/references/health.md) |
 
 项目验收、审查分档、排错、方案、治理与评测的部分方法参考 [pstack 0.15.51](https://github.com/cursor/plugins/tree/48669ee2546d78385e7ef9373fa389050f03b910/pstack)。本机只保留与原有流程的差异，无需安装 pstack。
 

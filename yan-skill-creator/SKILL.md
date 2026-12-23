@@ -1,6 +1,6 @@
 ---
 name: yan-skill-creator
-description: "oil-skill-creator 的个人扩展，仅在使用 oil-skill-creator 时一并加载。比较技能版本、相邻技能竞争触发或裁剪规则时核对效果与成本。"
+description: "oil-skill-creator 的个人扩展，使用 oil-skill-creator 时一并加载。验证描述改动对触发和相邻技能竞争的影响，不用于单纯静态打分。"
 metadata:
   extends: oil-skill-creator
   upstream-tested: "1.1.2"

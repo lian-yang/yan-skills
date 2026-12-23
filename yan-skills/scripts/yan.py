@@ -337,6 +337,13 @@ def route_line(s: dict) -> str:
     return f"- {recall}" if recall else ""
 
 
+def trigger_line(s: dict) -> str:
+    when = (s["up"] or {}).get("route_when")
+    if s["extends"] and when:
+        return f"- {when}，先读 `{s['extends']}`，再读 `{s['name']}`。"
+    return ""
+
+
 def build_block(ctx: Ctx, skills: list) -> str:
     extensions = sorted((s for s in skills if s["extends"]), key=lambda s: (s["extends"], s["name"]))
     lines = [
@@ -346,6 +353,7 @@ def build_block(ctx: Ctx, skills: list) -> str:
     ]
     if any(s["name"] == "yan-skills" for s in skills):
         lines.append("- 新建、检查、同步这些扩展，用 `yan-skills` 技能。")
+    lines.extend(filter(None, map(trigger_line, extensions)))
     if extensions:
         lines += ["", "| 上游技能 | 扩展 |", "| --- | --- |"]
         lines.extend(route_line(s) for s in extensions)
@@ -472,13 +480,13 @@ def check_routes(ctx: Ctx, skills: list, full: bool) -> dict:
         lines = block.splitlines()
         host = tilt(path, ctx.home)
         for skill in skills:
-            row = route_line(skill)
-            if not row:
-                continue
-            count = lines.count(row)
-            if count != 1:
-                reason = "缺失或内容过期" if not count else f"重复（{count} 条）"
-                issues[skill["name"]].append((WARN, f"{host} 的路由{reason}，运行 sync"))
+            for label, row in (("路由", route_line(skill)), ("触发说明", trigger_line(skill))):
+                if not row:
+                    continue
+                count = lines.count(row)
+                if count != 1:
+                    reason = "缺失或内容过期" if not count else f"重复（{count} 条）"
+                    issues[skill["name"]].append((WARN, f"{host} 的{label}{reason}，运行 sync"))
         if full and "yan-skills" in issues and set(lines) - expected:
             issues["yan-skills"].append((WARN, f"{host} 的管理区有过期或多余内容，运行 sync --dry-run 核对"))
     return issues
@@ -570,7 +578,17 @@ def main(argv=None) -> int:
     sp.add_argument("src", help="上游文件相对路径")
     sp.add_argument("--to", help="扩展内的相对路径，默认与上游相对路径相同")
     sub.add_parser("list", help="列出 yan- 技能")
+    sp = sub.add_parser("health", help="只读汇总技能评测 CSV")
+    sp.add_argument("csv", help="本轮评测记录")
+    sp.add_argument("--baseline", help="同题基线 CSV")
     args = p.parse_args(argv)
+    if args.cmd == "health":
+        from health import report
+        try:
+            print(json.dumps(report(args.csv, args.baseline), ensure_ascii=False, indent=2))
+        except (ValueError, OSError) as exc:
+            sp.error(str(exc))
+        return 0
     ctx = Ctx(Path(args.root).expanduser(), Path(args.home).expanduser())
     return {"check": cmd_check, "sync": cmd_sync, "new": cmd_new, "copy": cmd_copy, "list": cmd_list}[args.cmd](ctx, args)
 

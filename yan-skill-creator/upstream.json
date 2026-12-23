@@ -1,5 +1,6 @@
 {
   "extends": "oil-skill-creator",
+  "route_when": "设计技能说明改动前后的触发对照、评估相邻技能误选时",
   "upstream_dir": "~/.agents/skills/oil-skill-creator",
   "tested_version": "1.1.2",
   "files": [

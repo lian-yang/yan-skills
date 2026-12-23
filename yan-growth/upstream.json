@@ -1,0 +1,7 @@
+{
+  "recall": "跨期跟踪从获客到收入的经营实验、决定是否继续投入时，用 `yan-growth`。",
+  "uses": [
+    {"name": "chuhai-playbook", "dir": "~/.codex/skills/chuhai-playbook", "files": ["SKILL.md"]},
+    {"name": "yan-metrics", "files": ["SKILL.md"]}
+  ]
+}

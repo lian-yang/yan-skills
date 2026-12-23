@@ -1,5 +1,6 @@
 {
   "extends": "autopilot",
+  "route_when": "跨轮核对项目进度、历史通过项与本次验收范围时",
   "upstream_dir": "~/.agents/skills/autopilot",
   "tested_version": "",
   "files": [

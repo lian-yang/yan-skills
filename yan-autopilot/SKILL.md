@@ -1,6 +1,6 @@
 ---
 name: yan-autopilot
-description: "autopilot 的个人扩展，仅在使用 autopilot 时一并加载。纠正授权、模型和验收冲突，补记长任务中保留或放弃方案的依据。"
+description: "autopilot 的个人扩展，使用 autopilot 时一并加载。核对跨轮验收进度、证据时效、授权和验收边界。不用于普通算术或汇报润色。"
 metadata:
   extends: autopilot
   upstream-tested: ""

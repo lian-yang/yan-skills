@@ -54,6 +54,8 @@ class SyncTest(unittest.TestCase):
                     info = json.loads(file.read_text(encoding="utf-8"))
                     if "extends" in info:
                         route = f"| {info['extends']} | {file.parent.name} |"
+                        if info.get("route_when"):
+                            self.assertEqual(text.count(info["route_when"]), 1, file.parent.name)
                     elif info.get("recall"):
                         route = info["recall"]
                     else:

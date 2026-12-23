@@ -1,0 +1,4 @@
+{
+  "recall": "跨仓库提交推送或协调部署、线上版本回读与回滚时，用 `yan-release`。",
+  "uses": [{"name": "yan-verify", "files": ["SKILL.md"]}]
+}
