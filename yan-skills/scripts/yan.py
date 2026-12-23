@@ -393,7 +393,9 @@ def sync(ctx: Ctx, skills: list, force: bool, dry: bool, block_skills: list = No
     for path in ctx.instructions:
         if not path.exists():
             continue
-        text = path.read_text(encoding="utf-8")
+        # 读写同一实际文件，保留宿主指向共享指令的软链接。
+        target = path.resolve(strict=True)
+        text = target.read_text(encoding="utf-8")
         if BLOCK_START in text and BLOCK_END in text:
             i, j = text.index(BLOCK_START), text.index(BLOCK_END) + len(BLOCK_END)
             if text[i:j] == block:
@@ -405,8 +407,8 @@ def sync(ctx: Ctx, skills: list, force: bool, dry: bool, block_skills: list = No
             new = text.rstrip("\n") + "\n\n" + block + "\n"
             action = "追加清单"
         if not dry:
-            write_text(path, new)
-        log.append(f"{action}：{tilt(path, ctx.home)}")
+            write_text(target, new)
+        log.append(f"{action}：{tilt(target, ctx.home)}")
     return log
 
 
@@ -513,7 +515,7 @@ def cmd_check(ctx: Ctx, args) -> int:
 
 
 def cmd_sync(ctx: Ctx, args) -> int:
-    all_skills = discover(ctx)
+    all_skills = [s for s in discover(ctx) if s["name"].startswith(PREFIX)]
     log = sync(ctx, pick(all_skills, args.names), args.force, args.dry_run, block_skills=all_skills)
     print(("\n".join(log) if log else "没有要同步的内容。") + ("\n（预演，没有写入）" if args.dry_run else ""))
     return 0

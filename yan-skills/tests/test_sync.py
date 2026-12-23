@@ -12,6 +12,38 @@ CLI = ROOT / "yan-skills/scripts/yan.py"
 
 
 class SyncTest(unittest.TestCase):
+    def test_force_leaves_unmanaged_link_alone(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary).resolve()
+            root = home / "src"
+            for name in ("yan-example", "vendor"):
+                (root / name).mkdir(parents=True)
+                (root / name / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
+            original = home / "original"
+            original.mkdir()
+            link = home / ".agents/skills/vendor"
+            link.parent.mkdir(parents=True)
+            link.symlink_to(original)
+            subprocess.check_output([sys.executable, "-B", str(CLI), "--root", str(root),
+                                     "--home", str(home), "sync", "--force"])
+            self.assertEqual(link.resolve(), original)
+            self.assertTrue((link.parent / "yan-example").is_symlink())
+
+    def test_update_preserves_instruction_symlink(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary).resolve()
+            host = home / ".codex/AGENTS.md"
+            host.parent.mkdir()
+            shared = home / "shared.md"
+            shared.write_text("原有内容\n", encoding="utf-8")
+            host.symlink_to(shared)
+            subprocess.check_output([sys.executable, "-B", str(CLI), "--root", str(ROOT),
+                                     "--home", str(home), "sync", "yan-verify"])
+            self.assertEqual(host.resolve(), shared)
+            updated = shared.read_text(encoding="utf-8")
+            self.assertTrue(updated.startswith("原有内容\n"))
+            self.assertIn("yan-verify", updated)
+
     def test_scoped_sync_preserves_global_routes(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             home = Path(temporary).resolve()

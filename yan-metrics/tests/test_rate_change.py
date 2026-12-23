@@ -18,6 +18,9 @@ class RateChangeTest(unittest.TestCase):
         self.assertEqual((result["before_pct"], result["after_pct"]), (8.4, 4.6))
         self.assertEqual((result["within_pp"], result["mix_pp"]), (1.0, -4.8))
         self.assertEqual(result["change_pp"], -3.8)
+        # 两组率增幅相同，改用本期权重也会得到相同总量，须核对分组贡献。
+        self.assertEqual({r["segment"]: r["within_pp"] for r in result["segments"]},
+                         {"A": 0.8, "B": 0.2})
 
     def test_missing_observation_is_not_a_zero(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

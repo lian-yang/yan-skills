@@ -2,7 +2,7 @@
 name: yan-skills
 description: "管理本机 yan- 个人技能，检查上游依赖、宿主链接和全局路由，或从既有评测记录统计触发率、任务效果、成本、冲突与退化。不用于执行实际业务或设计新盲测。"
 metadata:
-  version: "0.4.1"
+  version: "0.4.2"
 ---
 
 # yan-skills
@@ -118,7 +118,7 @@ python3 <skill>/scripts/yan.py copy <扩展名> <上游相对路径> [--to <扩�
 
 ## 持续看技能表现
 
-评测结束后，按[健康统计](references/health.md)保留各轮记录，用 `health` 读本轮与指定基线，优先复核同题退化。未缓存输入和输出分列。日常 `check` 仍只查安装与路由。没有评测记录时列出缺口，不自动翻查历史会话或启动模型。
+评测结束后，按[健康统计](references/health.md)保留各轮记录，用 `health` 读本轮与指定基线，先核对排除与缺标，再复核同题退化和已标注的失败原因。未缓存输入和输出分列。日常 `check` 仍只查安装与路由。没有评测记录时列出缺口，不自动翻查历史会话或启动模型。
 
 ## 上游更新时怎么做
 
@@ -142,8 +142,8 @@ python3 <skill>/scripts/yan.py copy <扩展名> <上游相对路径> [--to <扩�
 
 ## sync 做了什么
 
-- 在 `~/.agents/skills/` 和 `~/.claude/skills/` 各建一个指向 `~/skills/<名字>` 的相对符号链接。ZCode 和 Codex 直接读 `~/.agents/skills`，Claude Code 读 `~/.claude/skills`。同名位置已经有实体目录，或链接指向别处时不覆盖，确认可以再加 `--force`。
-- 在 `~/.zcode/AGENTS.md` 和 `~/.codex/AGENTS.md` 里，维护 `<!-- yan-skills-recall:start -->` 到 `<!-- yan-skills-recall:end -->` 之间的一段，告诉 Agent 用到某个上游技能时一并读取它的扩展。只替换标记之间的内容，没有标记就追加到文件末尾；不存在的指令文件不新建。
+- 在 `~/.agents/skills/` 和 `~/.claude/skills/` 各建一个指向 `~/skills/<名字>` 的相对符号链接。ZCode 和 Codex 直接读 `~/.agents/skills`，Claude Code 读 `~/.claude/skills`。只同步目录名以 `yan-` 开头的技能，`--force` 也不接管其他名称。同名位置已经有实体目录，或链接指向别处时不覆盖，确认可以再加 `--force`。
+- 在 `~/.zcode/AGENTS.md` 和 `~/.codex/AGENTS.md` 里，维护 `<!-- yan-skills-recall:start -->` 到 `<!-- yan-skills-recall:end -->` 之间的一段，告诉 Agent 用到某个上游技能时一并读取它的扩展。只替换标记之间的内容，没有标记就追加到文件末尾；不存在的指令文件不新建。指令文件是软链接时，预演会列出实际写入目标，先核对目标在授权范围内，更新时保留链接。
 - 不用 hook，扩展能不能被带上靠这一段指令，所以新增扩展以后必须 `sync`。
 - 独立技能只建链接，不占对应行。清单里只有“上游 → 扩展”的对应行，独立技能没有上游；写了 `recall` 的，在清单末尾的“yan- 独立技能”一节各占一行。能不能被选用，看它的 description，有 `recall` 的再加这一行。
 
