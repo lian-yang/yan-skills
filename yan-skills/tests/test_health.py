@@ -38,7 +38,10 @@ class HealthTest(unittest.TestCase):
                                  "yan-a,N,extra,失败,33,0,4,新增,失败,无\n",
                                  "yan-a,N,old,通过,100,90,3,同题,通过,无\n")
         self.assertEqual(result.returncode, 0, result.stderr)
-        comparison = json.loads(result.stdout)["对照"]
+        report = json.loads(result.stdout)
+        self.assertEqual(report["基线汇总"][0]["未缓存输入"], 10)
+        self.assertEqual((report["汇总"][0]["未缓存输入"], report["汇总"][0]["输出"]), (53, 7))
+        comparison = report["对照"]
         self.assertEqual(comparison["可比会话对"], 1)
         self.assertEqual(comparison["待复核"][0]["变化"],
                          ["任务 1/1 → 0/1", "冲突 0/1 → 1/1", "未缓存输入中位数 10 → 20"])

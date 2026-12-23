@@ -53,7 +53,8 @@ def summary(rows):
         return f"{yes}/{n}" if n else "未知"
     return dict(会话=len(rows), 路由通过=fraction(1), 任务通过=fraction(2), 冲突=fraction(3),
                 总输入=sum(r[4] for r in rows), 缓存输入=sum(r[5] for r in rows),
-                未缓存输入中位数=median(r[6] for r in rows), 输出=sum(r[7] for r in rows))
+                未缓存输入=sum(r[6] for r in rows), 未缓存输入中位数=median(r[6] for r in rows),
+                输出=sum(r[7] for r in rows))
 
 
 def compare(old, new):
@@ -87,20 +88,24 @@ def compare(old, new):
     return dict(可比会话对=compared, 待复核=changes)
 
 
-def report(path, baseline=None):
-    seen = set()
-    data = read_batch(path, seen)
+def totals_by_type(data):
     totals = defaultdict(list)
     for (version, _, kind), rows in data.items():
         totals[version, kind].extend(rows)
-    result = dict(会话数=len(seen), 汇总=[dict(版本=v, 题型=k, **summary(rows))
-                                   for (v, k), rows in sorted(totals.items())],
+    return [dict(版本=v, 题型=k, **summary(rows)) for (v, k), rows in sorted(totals.items())]
+
+
+def report(path, baseline=None):
+    seen = set()
+    data = read_batch(path, seen)
+    result = dict(会话数=len(seen), 汇总=totals_by_type(data),
                   分组=[dict(版本=v, 目标=s, 题型=k, **summary(rows))
-                                   for (v, s, k), rows in sorted(data.items())])
+                      for (v, s, k), rows in sorted(data.items())])
     if baseline:
         old = read_batch(baseline, seen)
         if any(len({v for v, _, _ in group}) != 1 for group in (old, data)):
             raise ValueError("对照两侧各需一个版本")
         result["基线会话数"] = len(seen) - result["会话数"]
+        result["基线汇总"] = totals_by_type(old)
         result["对照"] = compare(old, data)
     return result
