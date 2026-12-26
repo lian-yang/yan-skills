@@ -62,7 +62,23 @@ class Protect(unittest.TestCase):
         self.assertEqual(row(r, "引号里的话")[3], ["不退不换"])
         self.assertEqual(row(r, "书名")[3], ["清单"])
         self.assertEqual(row(r, "专名")[3], ["Claude Code"])
-        self.assertEqual([b[0] for b in r["blocking"]], ["链接", "代码块", "行内代码", "专名", "引号里的话", "书名"])
+        self.assertEqual([b[0] for b in r["blocking"]], ["链接", "链接文字与目标", "代码块", "行内代码", "专名", "引号里的话", "书名"])
+
+    def test_same_destinations_with_swapped_link_text_block(self):
+        before = "[查看条件](/guide) 和 [提交申请](/apply)"
+        after = "[查看条件](/apply) 和 [提交申请](/guide)"
+        r = rep(before, after)
+        self.assertEqual(row(r, "链接")[3:], ([], []))
+        self.assertEqual([b[0] for b in r["blocking"]], ["链接文字与目标"])
+
+    def test_moving_intact_links_passes(self):
+        a, b = "[查看条件](https://example.com/info)\n\n", "[提交申请](#apply)\n\n"
+        self.assertEqual(rep(a + b, b + a)["blocking"], [])
+
+    def test_rewording_link_with_unchanged_target_blocks(self):
+        before = "[查看条件](https://example.com/info)"
+        after = "[立即申请](https://example.com/info)"
+        self.assertEqual(rep(before, after)["blocking"], [("链接文字与目标", [before], [after])])
 
     def test_numbers_inside_untouched_code_are_not_double_reported(self):
         before = "预算 5 万。\n\n```\nwait 5000\n```\n"

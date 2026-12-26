@@ -8,7 +8,7 @@
 
 只读：只读这两个文件，不改任何东西。
 核对五样：
-  保护项   数字、链接、代码、小标题、front matter、专名、引号里的话、书名有没有少、有没有多出来
+  保护项   数字、链接、Markdown 行内链接的文字与目标配对、代码、小标题、front matter、专名、引号里的话、书名有没有少、有没有多出来
   限定     否定、限定、绝对化的说法各有多少，少了要查是不是被顺手删了
   搬家     破折号少了分号多了这类「换了个符号」的改法
   改动面   原文里有多大比例的字被动过，成稿有没有变长（两百字以内的短文只看长度）
@@ -27,7 +27,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from scan import HEADING, HAN, INLINE_CODE, FENCE, visible_lines  # noqa: E402
+from scan import HEADING, HAN, INLINE_CODE, FENCE, LINK_TARGET, visible_lines  # noqa: E402
 
 BODY_KINDS = ("prose", "list", "table", "heading")
 LONG_TOLERANCE = 1.25   # 成稿长度超过原稿的这个倍数，多出来的多半是编的（write 的线）
@@ -95,6 +95,11 @@ def links(raw):
     return found
 
 
+def labeled_links(raw):
+    """整条比较简单的 [文字](目标)，以免两个网址都还在却指反了。"""
+    return [m.group() for m in LINK_TARGET.finditer(raw) if not m.group().startswith("!")]
+
+
 def names(body):
     """外文专名和术语：带数字、带大写字母（首字母除外）、或者首字母大写又不是常见句首词的词。"""
     out = []
@@ -129,6 +134,7 @@ def protect(before, after):
     add("数字", re.findall(r"[0-9]+(?:[.,:/\-][0-9]+)*%?", fullwidth(b_body)),
         re.findall(r"[0-9]+(?:[.,:/\-][0-9]+)*%?", fullwidth(a_body)))
     add("链接", links(b_raw), links(a_raw))
+    add("链接文字与目标", labeled_links(b_raw), labeled_links(a_raw))
     add("代码块", fenced(b_raw), fenced(a_raw), lambda s: s.strip().splitlines()[0][:40] if s.strip() else "")
     add("行内代码", INLINE_CODE.findall(b_raw), INLINE_CODE.findall(a_raw))
     add("小标题", [m.group(0).strip() for m in HEADING.finditer(b_raw)], [m.group(0).strip() for m in HEADING.finditer(a_raw)],

@@ -1,6 +1,21 @@
 # 来源与取舍
 
-返回 [入口](../SKILL.md)。这篇交代本技能的东西从哪来、许可证是什么、哪些看了没要。调研日期 2026-12-09。
+返回 [入口](../SKILL.md)。这篇交代本技能的东西从哪来、许可证是什么、哪些看了没要。首次调研于 2026-12-09，2026-12-26 补读六份写作指南。
+
+## 六份写作指南
+
+线索来自[大圣 DASH 的 X 帖子](https://x.com/Fancf4p/status/2136385360133320998)（2026-12-25）。通过公开镜像读取全文，另看了 18 秒配片。下表列出核对过的官方章节。[中文用法](WRITING.md)里的例句为本技能自拟。六份指南供编辑判断，不用来判断作者身份，也不要求每次改稿联网。
+
+| 原帖入口 | 深读章节 | 用在改稿的哪一步 |
+| --- | --- | --- |
+| [Google 开发者文档](https://developers.google.com/style) | [句子顺序](https://developers.google.com/style/sentence-structure)、[操作步骤](https://developers.google.com/style/procedures)、[语气](https://developers.google.com/style/tone) | 条件和操作位置放在动作前，结果跟在动作后。别替读者说「很简单」 |
+| [Microsoft 写作指南](https://learn.microsoft.com/en-us/style-guide/welcome/) | [十条建议](https://learn.microsoft.com/en-us/style-guide/top-10-tips-style-voice)、[扫读](https://learn.microsoft.com/en-us/style-guide/scannable-content/) | 让读者尽早看清选择。并排可查的选项允许重复句式 |
+| [Apple Style Guide](https://support.apple.com/guide/applestyleguide/welcome/web) | [适用范围](https://support.apple.com/en-sg/guide/applestyleguide/apsg1eef9171/1.0/web/1.0)、[C 章的 checkbox 条目](https://support.apple.com/en-sg/guide/applestyleguide/apsgb744e4a3/web)、[用词与语境](https://support.apple.com/en-sg/guide/applestyleguide/apd91d6c2458/web) | 统一同一对象的叫法。核对操作后应有的状态，尤其是勾选和取消勾选 |
+| [PlainLanguage.gov 原入口](https://www.plainlanguage.gov/guidelines/)现转至 [Digital.gov 选编](https://digital.gov/guides/plain-language) | [按读者组织](https://digital.gov/guides/plain-language/principles/organize)、[术语](https://digital.gov/guides/plain-language/principles/avoid-jargon)、[动词和责任人](https://digital.gov/guides/plain-language/writing)、[复述测试](https://digital.gov/guides/plain-language/test/paraphrase-testing) | 区分读者熟悉的术语和空话。借用开放式提问做内部复核，真实测试另需读者参与 |
+| [Mailchimp 写作原则](https://styleguide.mailchimp.com/writing-principles/) | [声音和语气](https://styleguide.mailchimp.com/voice-and-tone/)、[教学内容](https://styleguide.mailchimp.com/writing-educational-content/)、[社交媒体](https://styleguide.mailchimp.com/writing-for-social-media/) | 保留作者习惯，按读者当下处境判断玩笑和亲昵是否合适 |
+| [GOV.UK 清晰结构](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-structure/) | [语言](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/)、[链接](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/add-links/)、[摘要](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/summaries/) | 摘要与开头各给有用信息。单读链接文字能区分去向，拿走小标题正文仍读得懂 |
+
+原帖给 X 和头条推荐 Google 与 GOV.UK，给公众号推荐 Microsoft 与 Apple，给小红书和入门教程推荐 Plain Language 与 Mailchimp。这里借用选读思路，实际看稿件用途。前三秒抛痛点、每段一两句、整列禁词、每稿附自评都是发帖人的提示词选择。保留[裁决表](rulings.md)对术语、真实否定和句长的判断，按用户要求交检查说明。视频中的压缩比例和可读性分数不作验收指标，英文标点和品牌专用规范也不套到中文上。
 
 ## 怎么调研的
 
