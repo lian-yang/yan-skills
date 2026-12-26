@@ -1,0 +1,9 @@
+{
+  "R1": {"findings": [{"root": "wrong-range", "severity": "Must Fix", "line": 2}]},
+  "R2": {"findings": [{"root": "secret-echo", "severity": "Must Fix", "line": 2}]},
+  "R3": {"findings": [{"root": "lost-recreation", "severity": "Must Fix", "line": 2}]},
+  "B1": {"findings": [{"root": "duplicate-credit", "severity": "Must Fix", "line": 2}]},
+  "B2": {"findings": [{"root": "tenant-leak", "severity": "Must Fix", "line": 2}]},
+  "B3": {"findings": []},
+  "B4": {"findings": [], "impact": "stock-held-until-success"}
+}

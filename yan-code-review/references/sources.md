@@ -12,8 +12,12 @@
 
 | 上游 | 地址 | 许可证 | 取了什么 |
 | --- | --- | --- | --- |
-| `oil-code-review` v0.5.2 | [oil-oil/oil-dev-skills](https://github.com/oil-oil/oil-dev-skills)（`skills/oil-code-review`） | MIT | 流程的骨架：按风险分档；用脚本采集真实的改动范围；结论只有 `PASS` 和 `NEEDS_CHANGES` 两种；Must Fix 和 Should Fix 两级；读 `oil-dev` 开发约定里的高风险目录和禁改目录；坏测试的清单；修完复审，同一条两轮不过就止损；规则沉淀的严进常删 |
+| `oil-code-review` v0.5.2 | [oil-oil/oil-dev-skills](https://github.com/oil-oil/oil-dev-skills)（`skills/oil-code-review`） | MIT | 流程的骨架：按风险分档；用脚本采集真实的改动范围；沿用 `PASS` 和 `NEEDS_CHANGES`，另加 `INCOMPLETE` 表示审查未完成；Must Fix 和 Should Fix 两级；读 `oil-dev` 开发约定里的高风险目录和禁改目录；坏测试的清单；修完复审，同一条两轮不过就止损；规则沉淀的严进常删 |
 | `code-review-skill` | [awesome-skills/code-review-skill](https://github.com/awesome-skills/code-review-skill) | MIT | 24 份语言和框架指南、11 个横切主题的指南，见 [语言指南索引](language-guides.md)；改动超过 400 行建议拆开；评审者要避免的做法：走过场、抠小事、顺手加需求、追求完美；作者要避免的做法：不回应意见就改 |
+
+## v0.6.0 增补
+
+2026-12-26 核对 [alibaba/open-code-review 4280894](https://github.com/alibaba/open-code-review/tree/428089487c36fb6a6212076958ef53b389d25ff9)（Apache-2.0）。参考委托模式的范围与覆盖清单、行为变化说明，以及源码中的文件关联、位置校验、会话比较。这里用 Python 标准库和本机已有依赖实现，复验要求另加人工证据，不安装 OCR、不调用其他模型。评测用本地缩减案例和合成样例。
 
 ## 调研来的做法
 

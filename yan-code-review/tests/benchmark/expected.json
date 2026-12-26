@@ -1,0 +1,9 @@
+{
+  "R1": {"root": "wrong-range", "line": 2},
+  "R2": {"root": "secret-echo", "line": 2},
+  "R3": {"root": "lost-recreation", "line": 2},
+  "B1": {"root": "duplicate-credit", "line": 2},
+  "B2": {"root": "tenant-leak", "line": 2},
+  "B3": {},
+  "B4": {"impact": "stock-held-until-success"}
+}

@@ -2,9 +2,9 @@
 """机械扫描：在 Git 改动的新增行里，找通读代码时容易漏的固定模式。
 
 用法：
-  git diff main | python3 sweeps.py                        # 读标准输入里的 unified diff
+  git diff HEAD | python3 sweeps.py                        # 读标准输入里的 unified diff
   python3 sweeps.py changes.diff --max 20                  # 读文件；普通类每类最多列 20 条
-  git diff main | python3 sweeps.py - --repo . --untracked # 未跟踪的新文件也按整文件新增扫一遍
+  git diff HEAD | python3 sweeps.py - --repo . --untracked # 未跟踪的新文件也按整文件新增扫一遍
   python3 sweeps.py changes.diff --json                    # 机器可读（含全部命中，不截断）
 
 只读：只解析 diff 文本（--untracked 时另外读未跟踪的文件），不执行被审仓库的任何代码。
@@ -14,13 +14,20 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
-HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 BOUNDARY = (None, "", False)  # hunk 之间的分界：预读不越过它。
+
+LOCAL_ONLY = re.compile(
+    r"(^|/)(\.env(?:\..*)?|\.netrc|\.npmrc|\.pypirc|id_(?:rsa|dsa|ed25519|ecdsa)|"
+    r"credentials(?:\.json)?|.*\.(?:key|pem|p12|pfx))$", re.I
+)
 
 LANG_BY_EXT = {
     ".py": "python", ".pyi": "python",
@@ -120,7 +127,7 @@ rule("weak-tls", "关闭了证书校验",
       r"\bcurl\b[^|;&\n]*\s(?:-k|--insecure)\b", r"\bwget\b[^|;&\n]*--no-check-certificate",
       r"CURLOPT_SSL_VERIFYPEER\s*,\s*(?:false|0\b)"], priority=True)
 
-_SECRET_Q = "这是真的凭据吗？是就立刻作废并轮换，再改成从环境变量或密钥管理服务读取；提交历史里的也要清。"
+_SECRET_Q = "这是真的凭据吗？确认后提示负责人轮换并改用密钥管理，未经授权不操作。"
 rule("hardcoded-secret", "硬编码的密钥或口令", _SECRET_Q,
      [r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----",
       r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_\-]{20,}", r"\bAKIA[0-9A-Z]{16}\b", r"\bgh[pousr]_[A-Za-z0-9]{30,}\b",
@@ -132,7 +139,7 @@ _SECRET_KEY = (r"[a-z0-9_]*(?:secret|password|passwd|pwd|api_?key|access_key|aut
 rule("hardcoded-secret", "硬编码的密钥或口令", _SECRET_Q,
      [_SECRET_KEY + r"[\"']?\s*(?::|=>|=|:=)\s*[\"'][^\"'\s$\{<%*]{8,}[\"']",
       _SECRET_KEY + r"[\"']?\s*:\s*[A-Za-z_\[\], .]+\s*=\s*[\"'][^\"'\s$\{<%*]{8,}[\"']"],
-     where="code", flags=re.I,
+     where="code", priority=True, flags=re.I,
      exclude=r"os\.environ|process\.env|getenv|ENV\[|ENV\.fetch|dotenv|keyring|\{\{|\$\{|%\(|example|placeholder|dummy|sample|your[-_ ]|<>|changeme")
 
 _EVAL_Q = "这段数据的来源可信吗？来自请求、文件、缓存、模型输出的，不能直接 eval 或反序列化：用安全的解析方式，或白名单分发。"
@@ -271,9 +278,9 @@ rule("skipped-test", "新跳过的测试",
 # ---------- 解析 diff ----------
 
 def _unquote(raw):
-    raw = raw.strip()
+    raw = raw.removesuffix("\t")
     if len(raw) >= 2 and raw[0] == raw[-1] == '"':
-        return re.sub(r"\\(.)", r"\1", raw[1:-1])
+        return codecs.escape_decode(raw[1:-1].encode())[0].decode("utf-8", "surrogateescape")
     return raw
 
 
@@ -283,8 +290,9 @@ def parse_diff(text):
     上下文行也留着，判断空块时要往后看；hunk 之间插一条分界，预读不越过它。
     """
     files, cur, lineno = {}, None, 0
-    for raw in text.splitlines():
-        if raw.startswith("+++ "):
+    remaining = 0
+    for raw in text.removesuffix("\n").split("\n"):
+        if not remaining and raw.startswith("+++ "):
             target = _unquote(raw[4:])
             cur, lineno = None, 0
             if target != "/dev/null":
@@ -292,7 +300,7 @@ def parse_diff(text):
                 cur = files.setdefault(path, [])
             continue
         if raw.startswith("diff --git "):
-            cur, lineno = None, 0
+            cur, lineno, remaining = None, 0, 0
             continue
         if cur is None:
             continue
@@ -301,15 +309,18 @@ def parse_diff(text):
             if cur:
                 cur.append(BOUNDARY)
             lineno = int(m.group(1))
+            remaining = int(m.group(2) or 1)
+            continue
+        if not remaining:
             continue
         if raw.startswith("+"):
             cur.append((lineno, raw[1:], True))
-            lineno += 1
         elif raw.startswith("-") or raw.startswith("\\"):
             continue
         else:
             cur.append((lineno, raw[1:] if raw[:1] == " " else raw, False))
-            lineno += 1
+        lineno += 1
+        remaining -= 1
     return files
 
 
@@ -324,11 +335,10 @@ def untracked_files(repo):
     for path in out.stdout.decode("utf-8", "replace").split("\0"):
         if not path:
             continue
-        try:
-            with open(base + "/" + path, "rb") as fh:
-                blob = fh.read()
-        except OSError:
+        file = Path(base) / path
+        if file.is_symlink() or not file.is_file():
             continue
+        blob = file.read_bytes()
         if b"\0" in blob[:8000]:
             continue
         files[path] = [(i + 1, line, True) for i, line in enumerate(blob.decode("utf-8", "replace").splitlines())]
@@ -442,7 +452,6 @@ def scan(files):
         added_lines += sum(1 for e in entries if e[2])
         language, is_test = lang_of(path), bool(TEST_RE.search(path))
         applicable = list(line_rules(language, is_test, path))
-        by_line = {e[0]: e[1] for e in entries}
         for lineno, text, added in entries:
             if not added:
                 continue
@@ -454,12 +463,12 @@ def scan(files):
                     continue
                 seen.add(key)
                 hits.append({"id": r["id"], "label": r["label"], "priority": r["priority"], "path": path, "line": lineno,
-                             "code": text.strip()[:200]})
+                             "code": "[省略原文]"})
         for lineno in empty_catch_hits(language, entries):
             if ("empty-catch", path, lineno) not in seen:
                 seen.add(("empty-catch", path, lineno))
                 hits.append({"id": "empty-catch", "label": empty_catch["label"], "priority": True, "path": path,
-                             "line": lineno, "code": by_line.get(lineno, "").strip()[:200]})
+                             "line": lineno, "code": "[省略原文]"})
     for path in lockfile_hits(list(files)):
         hits.append({"id": "lockfile-out-of-sync", "label": next(r for r in RULES if r["id"] == "lockfile-out-of-sync")["label"],
                      "priority": True, "path": path, "line": 1, "code": "（整份文件）"})
@@ -530,7 +539,7 @@ def main(argv=None):
             return 1
     # 加了 --untracked 时空的 diff 也正常：工作区只有未跟踪的新文件时，git diff 本来就是空的。
     if not text.strip() and not args.untracked:
-        print("sweeps：没有读到 diff 内容。用法示例：git diff main | python3 sweeps.py", file=sys.stderr)
+        print("sweeps：没有读到 diff 内容。用法示例：git diff HEAD | python3 sweeps.py", file=sys.stderr)
         return 1
     files = parse_diff(text)
     if args.untracked:

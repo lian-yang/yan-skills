@@ -67,53 +67,48 @@
         },
         {
           "file": "scripts/review_helper.py",
-          "text": "[已删除]",
-          "note": "入口第 1 步引用的输出标记和参数"
+          "text": "def _parse_name_status_z(",
+          "note": "review_scope.py 复用的 Python 函数，升级时用临时 Git 仓库核对返回值"
         },
         {
           "file": "scripts/review_helper.py",
-          "text": "[未跟踪新文件]",
-          "note": "入口第 1 步引用的输出标记和参数"
+          "text": "def _parse_numstat_z(",
+          "note": "review_scope.py 复用的 Python 函数，升级时用临时 Git 仓库核对返回值"
         },
         {
           "file": "scripts/review_helper.py",
-          "text": "[文件膨胀]",
-          "note": "入口第 1 步引用的输出标记和参数"
+          "text": "def _load_dev_profile(",
+          "note": "review_scope.py 复用的 Python 函数，升级时用临时 Git 仓库核对返回值"
         },
         {
           "file": "scripts/review_helper.py",
-          "text": "[超出方案允许范围]",
-          "note": "入口第 1 步引用的输出标记和参数"
+          "text": "def _matches_any(",
+          "note": "review_scope.py 复用的 Python 函数，升级时用临时 Git 仓库核对返回值"
         },
         {
           "file": "scripts/review_helper.py",
-          "text": "[高风险目录]",
-          "note": "入口第 1 步引用的输出标记和参数"
+          "text": "def _resolve_file_limits(",
+          "note": "review_scope.py 复用的 Python 函数，升级时用临时 Git 仓库核对返回值"
         },
         {
           "file": "scripts/review_helper.py",
-          "text": "[禁改目录]",
-          "note": "入口第 1 步引用的输出标记和参数"
+          "text": "DEV_PROFILE_FILES =",
+          "note": "review_scope.py 使用的项目规范与体量阈值"
         },
         {
           "file": "scripts/review_helper.py",
-          "text": "已自动改为审查上面这个已提交范围",
-          "note": "入口第 1 步引用的输出标记和参数"
+          "text": "DEV_PROFILE_LABELS =",
+          "note": "review_scope.py 使用的项目规范与体量阈值"
         },
         {
           "file": "scripts/review_helper.py",
-          "text": "\"--allow\"",
-          "note": "入口第 1 步引用的输出标记和参数"
+          "text": "DATA_OR_DOC_EXTS =",
+          "note": "review_scope.py 使用的项目规范与体量阈值"
         },
         {
           "file": "scripts/review_helper.py",
-          "text": "\"--base\"",
-          "note": "入口第 1 步引用的输出标记和参数"
-        },
-        {
-          "file": "scripts/review_helper.py",
-          "text": "\"--workspace\"",
-          "note": "入口第 1 步引用的输出标记和参数"
+          "text": "GROWTH_NET_LINES_THRESHOLD =",
+          "note": "review_scope.py 使用的项目规范与体量阈值"
         }
       ]
     },
@@ -121,7 +116,6 @@
       "name": "code-review-skill",
       "files": [
         "SKILL.md",
-        "scripts/pr-analyzer.py",
         "assets/review-checklist.md",
         "assets/pr-review-template.md",
         "reference/angular.md",
@@ -170,11 +164,6 @@
           "file": "SKILL.md",
           "text": "## Cross-Cutting Guides",
           "note": "语言指南索引"
-        },
-        {
-          "file": "scripts/pr-analyzer.py",
-          "text": "--diff-file",
-          "note": "入口第 1 步的体量统计"
         },
         {
           "file": "assets/review-checklist.md",

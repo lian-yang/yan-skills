@@ -2,14 +2,14 @@
 name: yan-code-review
 description: "审查已经写完的代码改动时使用：提交、合并、提 PR 或交付之前，用户要求 review、自审、查隐患、核对 PR 评论或排查 CI 失败时。流程取自 oil-code-review，语言专项指南取自 code-review-skill，另有报前验证、两条轴评审和机械扫描。不用于审方案，也不用于无行为变化且低风险的纯文案改动。"
 metadata:
-  version: "0.3.1"
+  version: "0.6.0"
 ---
 
 # yan-code-review
 
 审已经写完的代码改动。它是一套完整的流程，不依附哪一个技能：流程的骨架取自 `oil-code-review`，语言和横切专项的细则取自 `code-review-skill`，另外并入了十几份公开评审技能和规范的长处（见 [来源](references/sources.md)）。两个上游的东西按路径引用，不复制：
 
-- `~/.agents/skills/oil-code-review/scripts/review_helper.py`：采集真实改动范围的脚本。
+- `~/.agents/skills/oil-code-review/scripts/review_helper.py`：本地脚本复用它的 Git 输出解析、项目约定和文件体量阈值。
 - `~/.agents/skills/oil-code-review/references/review-playbook.md`：五维审查细则里本技能没有展开的部分。
 - `~/.agents/skills/code-review-skill/`：下文写作 `<库>`，24 种语言和框架、11 个横切主题的指南。
 
@@ -37,17 +37,17 @@ metadata:
 
 审已有 PR 或核对 CI 时先按 [PR 与 CI 证据](references/pr-ci.md) 确认头提交、检查实际测试的版本和讨论状态。仅排查远端检查时只走该页相关步骤。
 
-**范围**用脚本采集，不凭印象：
+**范围**由 [review_scope.py](scripts/review_scope.py) 统一采集。用 Python 3.10+，从任意目录指向仓库根目录。先读[范围与复审](references/scope.md)，选择一种模式。
 
 ```bash
-python3 ~/.agents/skills/oil-code-review/scripts/review_helper.py --workspace "<项目路径>"
-python3 ~/.agents/skills/oil-code-review/scripts/review_helper.py --workspace "<项目路径>" --base main --allow "src/export/**"
+review=~/.agents/skills/yan-code-review/scripts/review_scope.py
+python3 -B "$review" --repo "$repo"
 ```
 
-- 工作区没有未提交改动时，它会自动改审最近一次提交并提示；范围不对，显式传 `--base`。
-- 输出里的标记各有去处：`[已删除]` 查有没有残留引用；`[未跟踪新文件]` 整份都是新代码；`[文件膨胀]`、`[文件膨胀告警]` 核对是不是把新的独立功能塞进了巨文件；`[超出方案允许范围]` 逐个确认是必要改动还是顺手发散。
-- 仓库的 `AGENTS.md` 里有标题含 `oil-dev` 的开发约定时，还会列出仓库规范文件和快测命令，并标出 `[高风险目录]` 和 `[禁改目录]`。高风险一律走深审；禁改目录里的改动，方案没有明确允许的，列为阻塞问题。
-- 只审脚本列出的范围。评审过程中代码又变了，前面的结论作废，按新范围重来。
+- 明确审工作区、暂存区、单提交、分支时分别加 `--workspace`、`--staged`、`--commit <SHA>`、`--base <基线> --to <目标>`。审 PR 用两端 SHA。只有工作区模式包含未跟踪项。按方案限制范围用 `--allow 'src/export/**'`，范围外的改动仍列出。
+- 没指定模式才自动选择。核对输出的 `mode/start/target`，尤其在干净工作区，优先看相对 main 或 master 的分支改动，否则看最近提交。范围不符重新指定。统计、扫描、分工和最后核对均用同一 `scope`。采集出错、范围变化或无法取得目标版本，不能拿其他版本顶替。
+- 按 `item` 逐项核销。删除读旧版并查残留调用，未跟踪新文件全文读，同路径删除再创建算两项。核实 `flags` 中的文件膨胀和超出方案允许范围。`oil-dev` 高风险目录走深审，禁改目录未经方案明确允许就阻塞。`local_only` 项由主审在本机核对，禁止传递敏感原文。快测命令从目标版本的 `profile` 所指规范中读取，先判断是否可信。
+- 其他会话的改动保持原样。只审用户指定的任务，若该任务无法从混合改动中分离，报告已核实的部分和范围缺口，不能把整个工作区判为通过。
 
 **意图**是这次改动应该做什么。按这个顺序找：提交信息或 PR 说明里引用的需求编号，用户给的方案或需求文件，`docs/`、`specs/` 里和分支名对得上的文件。都没有就问一次。用户说没有需求，就按提交信息和 PR 说明里的意图审，并在报告里写明“没有需求文件”。
 
@@ -58,19 +58,15 @@ python3 ~/.agents/skills/oil-code-review/scripts/review_helper.py --workspace "<
 | 轻量 | 常规低风险改动，例如样式、文案、辅助脚本。未命中任何深审项 | 主 Agent 自己走完第 2 到 6 步 |
 | 深审 | 并发与后台任务；存储格式与迁移；删除等不可逆操作；鉴权、权限、支付、账本和库存变动；对外 API 与数据契约；打包发布与升级；项目约定里的高风险目录；任何管边界的代码，例如鉴权、沙箱、文件和路径访问、令牌、代理、提权执行的安装脚本 | 第 3 步交给独立评审者，分轴读 |
 
-体量先看一眼。超过 400 行的建议拆开分批审，一次读太多，后面会漏：
-
-```bash
-git diff main -- . | python3 ~/.agents/skills/code-review-skill/scripts/pr-analyzer.py
-```
+体量用清单的 `added + deleted`。超过 400 行建议按 `groups` 分批，先核实实现、测试和调用方是否放在一起。对支付等业务，沿订单、回调、写账、退款重组。每项指定一名缺陷主审，跨组调用可重复读，最后由主 Agent 连起来核验一次。意图与规范两条轴仍看整体。
 
 ### 2. 收规范
 
-规范轴的材料是仓库自己的书面标准，不靠记忆：根目录和改动文件所在目录里的 `AGENTS.md`、`CLAUDE.md`、`DESIGN.md`、`REVIEW.md`、`CONTRIBUTING.md`、`CODING_STANDARDS.md`，以及 lint 配置。只对改动文件生效的那些才算数，更深目录里的优先。做法见 [两条轴](references/standards-and-spec.md)。
+清单中每项的 `rules` 按目录匹配常见规范。再从仓库根目录到改动文件逐层补查 `AGENTS.md`、`CLAUDE.md`、`DESIGN.md`、`REVIEW.md`、`CONTRIBUTING.md`、`CODING_STANDARDS.md`，以及 lint 配置。只对改动文件生效的那些才算数，更深目录里的优先。做法见 [两条轴](references/standards-and-spec.md)。
 
 ### 3. 读改动，过三遍
 
-每个改动块，读它所在的整个函数，再读回答疑问要用的调用方和同级代码。生成的、第三方的、锁文件略过。报告里写明哪些全文读了、哪些只扫了。
+每个改动块，读它所在的整个函数，再读回答疑问要用的调用方和同级代码。先核实 `excluded` 理由。若涉及真实行为、依赖契约、打包或关键数据，仍须读完并记为已审。报告里写明哪些全文读了、哪些只扫了。
 
 1. **意图**：需求缺了或只做了一半；没人要求的行为；看着像做了，其实不对。每条引用需求原文。
 2. **规范**：违反书面标准的地方，引用是哪份文件的哪一条；设计上的坏味道，按判断题报。
@@ -82,13 +78,7 @@ git diff main -- . | python3 ~/.agents/skills/code-review-skill/scripts/pr-analy
 
 ### 4. 机械扫描
 
-设计上的通读会漏掉固定的模式，这一步交给脚本：
-
-```bash
-git diff main -- . | python3 ~/.agents/skills/yan-code-review/scripts/sweeps.py - --repo "<项目路径>" --untracked
-```
-
-它只解析 diff，不执行被审仓库的任何代码，在新增行里查 23 类固定的模式：空的 catch、被丢掉的返回值、经过 shell 的命令、硬编码的密钥、没检查就解包、关闭证书校验、TypeScript 里的 `any`、带着 `.only()` 的测试、改了依赖清单却没有锁文件。每条命中是一个待回答的问题。标了【优先】的先看；确认是问题的，写明触发条件记进清单；不是的，说得出为什么不是才算过。
+第 1 步已对同一份改动运行 [sweeps.py](scripts/sweeps.py)。按 `hits` 里的 `item / line / id` 回读对应版本，优先处理 `priority`。扫描器查新增行的 23 类固定模式，输出省略代码原文。逐条确认触发条件或排除理由。零命中仍要读代码，删除、纯重命名和二进制变更要单独核对。不要另取一份 diff 扫描。
 
 ### 5. 报之前先验证
 
@@ -102,7 +92,7 @@ git diff main -- . | python3 ~/.agents/skills/yan-code-review/scripts/sweeps.py 
 
 ### 6. 输出
 
-结论是 `PASS` 或 `NEEDS_CHANGES`。问题按意图、规范、缺陷三组分开列，每组里最严重的在前；每条带 `文件:行号`、触发条件、改法。末尾写三样：查了什么、哪里是干净的；什么没查或没法判断；跑过什么。模板见 [验证与输出](references/verify-and-report.md)。
+按[范围与复审](references/scope.md)用同一命令加 `--check` 核对覆盖和定位。已确认阻塞问题给 `NEEDS_CHANGES`，必审项未完成、证据失效或阻塞问题未复验给 `INCOMPLETE`，其余给 `PASS`。如有影响现有用户或调用方的重要行为变化，即使符合需求也说明变更前后、受影响流程和代码位置。已在缺陷中说明的不重复。问题按意图、规范、缺陷三组分开列，每组里最严重的在前；每条带 `文件:行号`、触发条件、改法。末尾写三样：查了什么、哪里是干净的；什么没查或没法判断；跑过什么。模板见 [验证与输出](references/verify-and-report.md)。
 
 ### 7. 修复与复审
 
@@ -110,7 +100,7 @@ git diff main -- . | python3 ~/.agents/skills/yan-code-review/scripts/sweeps.py 
 - 逐条回应。每一条意见要么改了，要么说明为什么不改。只改不回应，评审的人分不清哪条被接受、哪条被漏掉。
 - 修的是这一类问题，不是那一行。搜一遍同类位置。修缺陷时，确认改在坏数据产生的地方，不是在报错的地方挡住症状。
 - 复用已有回归，覆盖不足时按项目约定补测。核实这条测试在修复前确实会失败。
-- 修完只复审这几条和修复本身的 diff。修复的提交也当新代码审。
+- 修完复审这几条和修复本身的 diff。用 `--previous` 传入上轮脱敏报告，逐条区分新增、仍存在、已解决和未复审。没有再报不等于修好。修复的提交也当新代码审。
 - 同一条修了两轮还不过，停下来，按 `oil-bug-fix` 的止损步骤走。连续三轮意见来回，问题多半在做法，回到方案。
 - 证据必须属于当前版本。修过以后，之前的截图、日志、测试结果不能再用。
 
@@ -122,9 +112,9 @@ git diff main -- . | python3 ~/.agents/skills/yan-code-review/scripts/sweeps.py 
 ## 独立评审者怎么派
 
 - **干净上下文。** 评审者拿不到写代码时的那段对话，只拿整理好的材料。
-- **材料七样**：范围，采集脚本的输出；意图，需求原文或提交信息；规范文件的清单；要它读的那条轴或那组视角；仓库约定里的高风险目录和禁改目录；允许跑什么，默认只读，不触发全量慢测试和会弹窗的命令；回报格式和字数上限。
+- **材料七样**：范围，清单中对应的编号、版本、状态和分组（排除本机专审项）；意图，需求原文或提交信息；规范文件的清单；要它读的那条轴或那组视角；仓库约定里的高风险目录和禁改目录；允许跑什么，默认只读，不触发全量慢测试和会弹窗的命令；回报格式和字数上限。
 - **分工**：意图轴一个，规范轴一个，缺陷一到两个，按改动涉及的领域分，例如一个看并发与状态，一个看安全与数据。各自回报，不互相看结果。
-- **回报不超过 400 字**：只列确认成立的问题，每条带 `文件:行号`。
+- **每条问题不超过 400 字**，不限制条数。给出 `item`、`文件:行号`、脱敏单行锚点、根因和触发后果。另列已审编号、未审项及原因，不用空回报表示已审完。
 - **回来以后逐条回读代码。** 确认成立的才进结论；读不出依据的剔除，或者列进“未能确认”。
 - 深审时没有可用的独立执行者，主 Agent 自己分轴读，并在报告里写明“未独立评审”。
 - 装了 `oil-delegate`，按 `~/.agents/skills/oil-delegate/SKILL.md` 里“按角色委托”一节用 `--role review` 委托：它按用户保存的偏好选执行者，并自动只读。它返回 `USE_HOST` 时，改用当前宿主的全新只读子 Agent；返回 `NEEDS_ROLE_CHOICE` 时，问用户一次。
@@ -146,6 +136,10 @@ git diff main -- . | python3 ~/.agents/skills/yan-code-review/scripts/sweeps.py 
 | 打包态闭环、测试副作用、文件膨胀这几类的细则 | `~/.agents/skills/oil-code-review/references/review-playbook.md` |
 
 没装这些技能时，对应的事自己做：复审、止损、合并前的门禁。
+
+## 验证技能改动
+
+修改采集、扫描、判定或评审步骤后，按[回归与评测](references/evaluation.md)复跑。日常审项目不用跑技能题集。
 
 ## 上游更新以后
 

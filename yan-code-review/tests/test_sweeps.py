@@ -248,6 +248,12 @@ class Parsing(unittest.TestCase):
         self.assertEqual(sorted(files), ["sp ace.py"])
         self.assertEqual([(n, t, a) for n, t, a in files["sp ace.py"]], [(1, 'print("x")', True)])
 
+    def test_plain_patch_keeps_header_like_source_in_its_hunk(self):
+        text = ("--- a/x.txt\n+++ b/x.txt\n@@ -0,0 +1 @@\n+++ literal\n"
+                "--- a/y.py\n+++ b/y.py\n@@ -0,0 +1 @@\n+breakpoint()\n")
+        self.assertEqual(list(sweeps.parse_diff(text)), ["x.txt", "y.py"])
+        self.assertEqual(hits_of(text), {("y.py", 1): "debug-leftover"})
+
     def test_skipped_paths(self):
         for path in ("package-lock.json", "node_modules/x/index.js", "dist/a.js", "src/api/x_pb2.py", "img/logo.png", "yarn.lock"):
             self.assertTrue(sweeps.SKIP_RE.search(path), path)
@@ -271,6 +277,21 @@ class Cli(unittest.TestCase):
     def test_untracked_needs_repo(self):
         with self.assertRaises(SystemExit):
             run(["--untracked"])
+
+    def test_secret_not_echoed_by_any_hit_on_the_line(self):
+        value = "correct-horse-battery"
+        text = make_diff("src/a.py", [f'password = "{value}"  # TODO'])
+        for args in ([], ["--json"]):
+            code, out, _ = run(args, stdin=text)
+            self.assertEqual(code, 0)
+            self.assertNotIn(value, out)
+        self.assertIn("hardcoded-secret", out)
+
+    def test_debug_output_does_not_echo_bearer_values(self):
+        text = make_diff("src/a.py", ['print("Authorization: Bearer fake-bearer-fixture")'])
+        _, out, _ = run(["--json"], stdin=text)
+        self.assertIn("debug-leftover", out)
+        self.assertNotIn("fake-bearer-fixture", out)
 
     def test_json_has_everything(self):
         text = make_diff("src/a.py", ["# TODO x"])
